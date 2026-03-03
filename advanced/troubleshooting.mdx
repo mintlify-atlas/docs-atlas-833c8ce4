@@ -1,0 +1,680 @@
+---
+title: Troubleshooting
+description: Common issues and solutions for PO User Scripts
+---
+
+This guide covers common problems and their solutions when using PO User Scripts.
+
+## System Requirements
+
+<Accordion title="What version of Pokemon Online is required?">
+PO User Scripts requires **Pokemon Online 2.0.10 or higher**.
+
+From `script.js:5`:
+```javascript
+// Currently needs PO Version 2.0.10 to run correctly
+```
+
+To check your version:
+1. Open Pokemon Online
+2. Go to Help → About
+3. Verify the version number is 2.0.10 or higher
+
+If you're on an older version, download the latest from the Pokemon Online website.
+</Accordion>
+
+<Accordion title="Do I need to disable Safe Scripts?">
+Yes, Safe Scripts **must be disabled** for full functionality.
+
+From `script.js:4`:
+```javascript
+// Safe Scripts are pretty much required to be off
+```
+
+**With Safe Scripts enabled, you cannot:**
+- Save settings to `memory.json`
+- Update scripts automatically
+- Install or update plugins
+- Log channel messages to files
+
+**To disable Safe Scripts:**
+1. Open the Script Window in Pokemon Online
+2. Uncheck the "Safe Scripts" box
+3. Restart the client
+
+<Warning>
+Disabling Safe Scripts allows scripts to access the file system and network. Only run scripts from trusted sources.
+</Warning>
+</Accordion>
+
+## Installation Issues
+
+<Accordion title="Script doesn't load on startup">
+**Symptoms:**
+- Commands don't work
+- No welcome message appears
+- Script features are unavailable
+
+**Solutions:**
+
+1. **Verify script location:**
+   - Script should be in the PO scripts folder
+   - Check File → Scripts → Edit Scripts
+
+2. **Check for JavaScript errors:**
+   - Look in the Script Window for error messages
+   - Red text indicates errors during loading
+
+3. **Ensure proper initialization:**
+   - The script initializes on login (not before)
+   - From `script.js:1869-1875`:
+     ```javascript
+     if (client.ownId() !== -1) {
+         init();
+     }
+     client.network().playerLogin.connect(function () {
+         awayFunction();
+         init();
+     });
+     ```
+
+4. **Try reinstalling:**
+   - Delete the current script
+   - Download fresh from the repository
+   - Reload scripts
+</Accordion>
+
+<Accordion title="First time setup doesn't show welcome message">
+On first run, you should see:
+```
++ClientBot: Type ~commandslist to get started!
+```
+
+If you don't see this:
+
+1. **Check if memory.json was created:**
+   - Look in your PO directory for `memory.json`
+   - If missing, Safe Scripts might be enabled
+
+2. **Verify the script initialized:**
+   - Type `~commandslist` manually
+   - If it works, initialization succeeded
+
+3. **Look for error messages:**
+   - Check the Script Window for errors
+   - Settings errors trigger default loading
+</Accordion>
+
+## Settings Issues
+
+<Accordion title="Settings don't save between sessions">
+**Most common cause: Safe Scripts is enabled**
+
+From `script.js:167-170`:
+```javascript
+if(!sys.isSafeScripts()) {
+    sys.writeToFile('memory.json', JSON.stringify(settings));
+}
+```
+
+**Solutions:**
+1. Disable Safe Scripts (see above)
+2. Verify `memory.json` exists in PO directory
+3. Check file permissions (ensure it's writable)
+4. Look for disk space issues
+
+**Test if settings are saving:**
+1. Change a setting (e.g., `~commandsymbol !`)
+2. Close Pokemon Online completely
+3. Reopen and check if the change persisted
+</Accordion>
+
+<Accordion title="Corrupted settings / error loading memory.json">
+**Error message:**
+```
++ClientBot: Error with your settings: [error details]
++ClientBot: Loading default settings
+```
+
+From `script.js:76-82`:
+```javascript
+catch (e) {
+    sendBotMessage("Error with your settings: " + e);
+    if (defaultUsed !== true) {
+        sendBotMessage("Loading default settings");
+        this.loadDefaultSettings();
+    }
+}
+```
+
+**What happened:**
+- `memory.json` contains invalid JSON
+- File is corrupted or manually edited incorrectly
+- Default settings are loaded automatically
+
+**To recover your settings:**
+1. **If you have a backup:**
+   - Replace `memory.json` with the backup
+   - Run `~loadsettings`
+
+2. **If no backup:**
+   - Settings are lost
+   - Script runs with defaults
+   - Reconfigure using commands
+   - New `memory.json` will be created
+
+3. **To prevent data loss:**
+   - Back up `memory.json` regularly
+   - Validate JSON before saving manual edits
+   - Use commands instead of manual editing
+</Accordion>
+
+<Accordion title="How to reset all settings to defaults">
+**Option 1: Delete memory.json**
+1. Close Pokemon Online
+2. Delete `memory.json` from PO directory
+3. Restart Pokemon Online
+4. Defaults load automatically
+
+**Option 2: Use script console**
+```javascript
+Utilities.loadDefaultSettings();
+Utilities.saveSettings();
+```
+
+**Option 3: Manual edit**
+1. Open `memory.json`
+2. Replace contents with the default structure from the [Configuration page](/advanced/configuration#default-settings-structure)
+3. Save and run `~loadsettings`
+</Accordion>
+
+## Command Issues
+
+<Accordion title="Forgot my command symbol / commands don't work">
+**Special recovery command:**
+
+Type exactly (case-sensitive):
+```
+reset symbol
+```
+
+From `script.js:1973-1978`:
+```javascript
+if (message.toLowerCase() === "reset symbol") {
+    sys.stopEvent();
+    commandsymbol = "~";
+    sendBotMessage('You reset your command symbol to "~"!');
+    Utilities.saveSettings();
+    return;
+}
+```
+
+This resets your command symbol to `~` even if you forgot what it was.
+
+<Warning>
+You must type "reset symbol" in lowercase, but the command works regardless of your current command symbol.
+</Warning>
+
+**Prevention:**
+- Don't use `/` or `!` as they conflict with server commands
+- Write down your command symbol if you change it
+- Back up `memory.json` before changing critical settings
+</Accordion>
+
+<Accordion title="Commands return 'Not a valid command'">
+**Error message:**
+```
++ClientBot: Not a valid command
+```
+
+From `script.js:1158-1161`:
+```javascript
+if (commandsymbol !== "!" && commandsymbol !== "/") {
+    sys.stopEvent();
+    sendBotMessage("Not a valid command");
+}
+```
+
+**Causes:**
+1. **Typo in command name**
+   - Check `~commandslist` for correct spelling
+   - Commands are case-insensitive
+
+2. **Wrong command symbol**
+   - Your symbol might not be `~`
+   - Try `reset symbol` to restore defaults
+
+3. **Using server command symbols**
+   - If your symbol is `/` or `!`, error is suppressed
+   - This prevents conflict with server commands
+
+4. **Script not initialized**
+   - Wait for login to complete
+   - Try the command again after a few seconds
+</Accordion>
+
+<Accordion title="Command symbol conflicts with server commands">
+**Warning message:**
+```
++ClientBot: Warning: This symbol is the same one used for most server
+scripts, you can still use it for client scripts, but it may interfere
+with server ones
+```
+
+From `script.js:1017-1019`:
+```javascript
+if (symbol === "!" || symbol === "/") {
+    sendBotMessage("Warning: This symbol is the same one used for most...");
+}
+```
+
+**Solution:**
+Choose a different symbol:
+```
+~commandsymbol @
+```
+
+Recommended symbols: `~`, `@`, `$`, `%`, `.`, `,`
+</Accordion>
+
+## Update Issues
+
+<Accordion title="Script update fails">
+**Error message:**
+```
++ClientBot: There was an error accessing the script. This could possibly
+be because github is down or your client won't connect
+```
+
+From `script.js:1853-1856`:
+```javascript
+if (resp === "") {
+    sendBotMessage("There was an error accessing the script. This could...");
+    return;
+}
+```
+
+**Causes:**
+1. **Network connectivity issues**
+   - Check your internet connection
+   - Try again in a few minutes
+
+2. **GitHub is down**
+   - Visit github.com to check status
+   - Wait for service restoration
+
+3. **Firewall/proxy blocking**
+   - PO client can't access GitHub
+   - Check firewall settings
+   - Try from a different network
+
+4. **Safe Scripts enabled**
+   - Disable Safe Scripts
+   - Try update again
+
+**Fallback:**
+Manual update:
+1. Download script from GitHub repository
+2. Save as `scripts.js` in PO directory
+3. Reload scripts in PO
+</Accordion>
+
+<Accordion title="Update succeeded but script doesn't load">
+**Error message:**
+```
++ClientBot: Updating failed, loaded old scripts!
+```
+
+From `script.js:1863-1866`:
+```javascript
+catch (err) {
+    sys.changeScript(sys.getFileContent(sys.scriptsFolder + 'scripts.js'));
+    sendBotMessage('Updating failed, loaded old scripts!');
+}
+```
+
+**What happened:**
+- New script was downloaded
+- Error occurred during loading
+- Old version was restored automatically
+
+**Solutions:**
+1. **Check PO version compatibility**
+   - New script may require newer PO version
+   - See version requirements in changelog
+
+2. **Look for JavaScript errors**
+   - Check Script Window for error details
+   - Report errors to the GitHub issues page
+
+3. **Wait for a fix**
+   - Your old version still works
+   - Update again when fix is released
+
+4. **Manual rollback if needed**
+   - Old script is in `scripts.js`
+   - You're already using it
+</Accordion>
+
+<Accordion title="How to check for updates">
+**Check current version:**
+```
+~checkversion
+```
+
+Output:
+```
++ClientBot: Checking script version please wait. (Current Version: 2.0.11)
+```
+
+If update available:
+```
++ClientBot: A client script update is available, type: [Major/Minor/Bug fixes].
+Use ~updatescripts to update. Use ~changelog X.X.X to see the changes
+```
+
+From `script.js:1305-1318`:
+```javascript
+var type = {
+    "0": "Major Release (huge changes)",
+    "1": "Minor Release (new features)",
+    "2": "Bug fixes/Minor Update"
+};
+```
+
+**Enable automatic update checks:**
+```
+~updatealert on
+```
+
+This checks for updates on every startup.
+</Accordion>
+
+## Plugin Issues
+
+<Accordion title="Plugin won't install">
+**Error message:**
+```
++ClientBot: This is not a valid script plugin
+```
+
+From `script.js:874-880`:
+```javascript
+if (command === "updateplugin") {
+    sys.stopEvent();
+    if (pluginFiles.indexOf(commandData) !== -1) {
+        updateFile(commandData);
+        return;
+    }
+    sendBotMessage("This is not a valid script plugin");
+    return;
+}
+```
+
+**Causes:**
+1. **Using ~updateplugin instead of ~addplugin**
+   - Use `~addplugin` for new plugins
+   - Use `~updateplugin` only for existing plugins
+
+2. **Plugin not in repository**
+   - Verify the plugin name
+   - Check if it's spelled correctly
+
+3. **Network issues**
+   - Plugin download failed silently
+   - Check internet connection
+
+**Solutions:**
+1. Use correct command:
+   ```
+   ~addplugin pluginname.js
+   ```
+
+2. For custom URLs:
+   ```
+   ~addplugin https://example.com/plugin.js
+   ```
+
+3. Check Safe Scripts is disabled
+</Accordion>
+
+<Accordion title="Plugin errors / crashes">
+**Error message:**
+```
++ClientBot: Plugins-error on pluginname.js: [error details]
+```
+
+From `script.js:1255-1257`:
+```javascript
+catch (e) {
+    sendBotMessage('Plugins-error on {0}: {1}'.format(Plugins[i].source, e));
+}
+```
+
+**What happened:**
+- Plugin threw an error during execution
+- Error was caught to prevent script crash
+- Other plugins continue working
+
+**Solutions:**
+1. **Update the plugin:**
+   ```
+   ~updateplugin pluginname.js
+   ```
+
+2. **Remove problematic plugin:**
+   - Edit `memory.json`
+   - Remove plugin from `userplugins` array
+   - Delete plugin file from `ClientScripts` folder
+   - Run `~loadsettings`
+
+3. **Report the error:**
+   - Note the full error message
+   - Report to plugin author
+   - Include steps to reproduce
+
+4. **Check plugin compatibility:**
+   - Plugin may be for older script version
+   - Check plugin documentation
+</Accordion>
+
+<Accordion title="Plugin not loading">
+**Symptoms:**
+- Plugin commands don't work
+- Plugin doesn't appear in `~commandslist`
+- No error messages
+
+**Debugging steps:**
+
+1. **Verify plugin is in userplugins:**
+   - Check `memory.json`
+   - Look in `userplugins` array
+   - Filename should match exactly
+
+2. **Check plugin file exists:**
+   - Look in `ClientScripts` folder
+   - File should be named exactly as in `userplugins`
+
+3. **Verify plugin structure:**
+   - Open plugin file
+   - Must have `module.exports = { ... }`
+   - Check for syntax errors
+
+4. **Reload plugins:**
+   ```
+   ~loadsettings
+   ```
+   This reloads all plugins
+
+5. **Check initialization:**
+   From `script.js:1204-1217`:
+   ```javascript
+   function checkPlugins() {
+       for (var x = 0; x < userplugins.length; x++) {
+           if (pluginFiles.indexOf(userplugins[x]) === -1) {
+               pluginFiles = pluginFiles.concat(userplugins[x]);
+           }
+       }
+       // ... plugin loading code
+   }
+   ```
+</Accordion>
+
+## Network Issues
+
+<Accordion title="Can't access web features (YouTube, updates, etc.)">
+**Symptoms:**
+- YouTube link conversion fails
+- Script updates fail
+- Plugin downloads fail
+- Changelog unavailable
+
+**Solutions:**
+
+1. **Check internet connection:**
+   - Verify you can access websites
+   - PO client must be able to connect
+
+2. **Firewall configuration:**
+   - Allow PO to access:
+     - raw.githubusercontent.com (for updates)
+     - github.com (for downloads)
+     - crystal.moe (for YouTube API)
+   - Add exceptions if needed
+
+3. **Proxy settings:**
+   - Configure PO to use your proxy
+   - Check proxy allows HTTPS connections
+
+4. **Safe Scripts:**
+   - Web calls disabled with Safe Scripts on
+   - Disable Safe Scripts for network features
+
+5. **SSL certificates:**
+   - Outdated PO versions may have SSL issues
+   - Update to latest PO version
+</Accordion>
+
+<Accordion title="SSL/Certificate errors">
+**Error in older PO versions:**
+```
++ClientBot: There was an error accessing the script, paste the contents of
+(link) into your PO folder and restart, or wait for a client update
+```
+
+Link: https://github.com/downloads/coyotte508/pokemon-online/ssl.zip
+
+From `script.js:1289-1290`:
+
+**Solutions:**
+1. **Update Pokemon Online** to 2.0.10 or higher
+2. **Install SSL certificates:**
+   - Download ssl.zip from the link
+   - Extract to PO directory
+   - Restart Pokemon Online
+3. **Wait for official client update**
+</Accordion>
+
+## Logging Issues
+
+<Accordion title="Channel logs not saving">
+**Check these conditions:**
+
+1. **Safe Scripts must be disabled**
+   From `script.js:1387-1389`:
+   ```javascript
+   if (sys.isSafeScripts()) {
+       return;
+   }
+   ```
+
+2. **Channel must be in logchannel array**
+   ```
+   ~addlogchannel ChannelName
+   ```
+
+3. **Channel Logs folder must exist**
+   - Created automatically on first log
+   - From `script.js:1400-1402`:
+   ```javascript
+   if (typeof (sys.filesForDirectory('Channel Logs')) === "undefined") {
+       sys.makeDir('Channel Logs');
+   }
+   ```
+
+4. **Check disk space**
+   - Logs are text files
+   - Verify write permissions
+
+**Log file location:**
+```
+Channel Logs/[ChannelName] [DD-MM-YYYY].txt
+```
+
+**Log format:**
+```
+(HH:MM:SS) Message content
+```
+</Accordion>
+
+## Getting Help
+
+<Accordion title="Where to report bugs">
+**Official bug report thread:**
+http://pokemon-online.eu/forums/showthread.php?15079
+
+From `script.js:6`:
+```javascript
+// Report bugs here: http://pokemon-online.eu/forums/showthread.php?15079
+// and read over the thread to check for anything
+```
+
+**When reporting:**
+1. **Include your setup:**
+   - PO version
+   - Script version (`~checkversion`)
+   - Operating system
+
+2. **Describe the issue:**
+   - What you tried to do
+   - What happened instead
+   - Error messages (exact text)
+
+3. **Steps to reproduce:**
+   - List commands used
+   - Sequence of actions
+   - When the error occurs
+
+4. **Check the thread first:**
+   - Issue might be known
+   - Solution might be posted
+   - Avoid duplicate reports
+</Accordion>
+
+<Accordion title="Common error messages and meanings">
+| Error Message | Meaning | Solution |
+|--------------|---------|----------|
+| `Error with your settings: [details]` | Corrupted memory.json | Defaults loaded automatically, reconfigure or restore backup |
+| `Not a valid command` | Unknown command | Check `~commandslist` for correct spelling |
+| `This is not a valid script plugin` | Plugin not found | Use `~addplugin` for new, `~updateplugin` for existing |
+| `Plugins-error on [file]: [error]` | Plugin crashed | Update or remove plugin |
+| `You have safescripts on...` | Safe Scripts enabled | Disable in Script Window |
+| `Error retrieving file` | Network/GitHub issue | Check connection, try again later |
+| `Invalid Name: [details]` | Name validation failed | Fix name format (see error details) |
+| `Must be 1 character long` | Command symbol too long | Use single character only |
+| `You need to update your client to Version 2.0.06 or above` | PO too old | Update Pokemon Online |
+</Accordion>
+
+## Best Practices
+
+<Warning>
+**Prevent issues:**
+- Regularly backup `memory.json`
+- Keep Pokemon Online updated
+- Only install plugins from trusted sources
+- Disable Safe Scripts for full functionality
+- Don't manually edit `memory.json` while PO is running
+- Use `~loadsettings` after manual edits
+- Check for script updates periodically
+- Read changelog before updating
+</Warning>

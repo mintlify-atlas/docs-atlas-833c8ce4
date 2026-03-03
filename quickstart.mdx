@@ -1,80 +1,346 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start Guide
+description: Get up and running with PO User Scripts in minutes. Learn the essential commands and start customizing your Pokémon Online experience.
 ---
 
-## Get started in three steps
+## Getting Started
 
-Get your documentation site running locally and make your first customization.
+After installing PO User Scripts, you'll be greeted with a message telling you to type `~commandslist` to get started. The tilde (`~`) is the default command symbol - all client commands start with this symbol.
 
-### Step 1: Set up your local environment
+<Tip>
+  If you ever forget your command symbol, you can reset it by typing `reset symbol` (without any prefix) in the chat.
+</Tip>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+## Your First Command
 
-### Step 2: Deploy your changes
+Let's start by viewing all available commands:
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+```bash
+~commandslist
+```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+This displays the complete list of commands organized by category. The list includes:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+- **Client Commands** - Basic functionality and navigation
+- **Format Commands** - Text formatting and appearance customization  
+- **Script Commands** - Update and version management
+- **Social Commands** - Friends, ignore lists, and auto-response
+- **Font Commands** - Font customization options
 
-### Step 3: Go live
+## Essential Commands
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+### Getting Help
 
-## Next steps
+```bash
+~commandslist        # Show all commands
+~formatcommands      # Show formatting commands only
+~scriptcommands      # Show script management commands
+~socialcommands      # Show social feature commands
+~fontcommands        # Show font customization commands
+```
 
-Now that you have your docs running, explore these key features:
+### Script Management
 
-<CardGroup cols={2}>
+```bash
+~checkversion        # Check if updates are available
+~updatescripts       # Download and install latest version
+~updatealert on      # Enable automatic update notifications
+~versions            # View all available versions
+~changelog 2.0.11    # View changelog for a specific version
+```
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+### Basic Usage Examples
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+Here are some common tasks to get you started:
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+#### Change Your Command Symbol
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+If you prefer a different symbol than `~`:
 
-</CardGroup>
+```bash
+~commandsymbol !
+```
+
+Now all commands will use `!` instead of `~` (e.g., `!commandslist`).
+
+<Warning>
+  Avoid using `/` or `!` as these are commonly used by server scripts and may cause conflicts.
+</Warning>
+
+#### Navigate Channels Quickly
+
+```bash
+~goto Lobby           # Switch to the Lobby channel
+~goto Tiers           # Switch to the Tiers channel
+```
+
+If you're not in the channel, it will automatically join it for you.
+
+#### Start a PM with Someone
+
+```bash
+~pm Crystal Moogle    # Open a PM window with Crystal Moogle
+```
+
+## Customizing Your Experience
+
+### Text Formatting
+
+Enable enriched text to use formatting in your messages:
+
+```bash
+~etext on
+```
+
+Now you can use special syntax in your messages:
+
+- `*bold*` - Makes text **bold**
+- `/italic/` or `\italic\` - Makes text *italic*  
+- `_underline_` - Makes text <u>underlined</u>
+
+### Greentext
+
+Enable 4chan-style greentext:
+
+```bash
+~greentext on
+```
+
+Now any message starting with `>` will appear in green:
+
+```
+>mfw using PO User Scripts
+```
+
+You can customize the color:
+
+```bash
+~greentextcolour #00FF00    # Bright green
+```
+
+### Custom Fonts
+
+Customize your font appearance:
+
+```bash
+~font color:#FF0000          # Red text
+~font size:4                 # Larger font
+~font type:Arial             # Arial font
+~font style:<b><i>           # Bold and italic
+```
+
+### Customize ClientBot
+
+The ClientBot displays script messages. Personalize it:
+
+```bash
+~changebotname MyBot         # Change the bot's name
+~changebotcolour #FF6600     # Change the bot's color to orange
+~changebotstyle <b><i>       # Make bot name bold and italic
+~resetbot                    # Reset to default values
+```
+
+## Social Features
+
+### Friends List
+
+Manage your friends and see who's online:
+
+```bash
+~addfriend PlayerName        # Add a friend
+~friends                     # View all friends and online status
+~removefriend PlayerName     # Remove a friend
+~friendflash on              # Get notified when friends come online
+```
+
+### Stalkwords
+
+Get notified when specific words are mentioned:
+
+```bash
+~addstalkword tournament,giveaway    # Add multiple stalkwords
+~stalkwords                          # View current stalkwords
+~removestalkword tournament          # Remove a stalkword
+```
+
+When someone mentions your stalkwords, they'll be highlighted and you'll receive a notification.
+
+### Ignore List
+
+Manage users you want to auto-ignore:
+
+```bash
+~addignore AnnoyingUser      # Add to ignore list
+~ignorelist                  # View your ignore list
+~removeignore AnnoyingUser   # Remove from ignore list
+```
+
+### Flash Settings
+
+Control notification flashes:
+
+```bash
+~flash on                    # Enable flashes
+~flash off                   # Disable all flashes
+~flash off:Lobby             # Disable flashes only in Lobby
+~flash on:Lobby              # Re-enable flashes in Lobby
+~highlight #FFFF00           # Change highlight color to yellow
+```
+
+## Utility Features
+
+### Auto-Idle
+
+Automatically set yourself as away:
+
+```bash
+~idle on                     # Enable auto-idle
+~idle off                    # Disable auto-idle
+```
+
+### Ignore Challenges
+
+Ignore battle challenges without going idle:
+
+```bash
+~ignorechallenges on         # Ignore all challenges
+~ignorechallenges off        # Accept challenges again
+```
+
+### Channel Logging
+
+Log messages from specific channels to files:
+
+```bash
+~addlogchannel Lobby         # Start logging Lobby
+~logchannels                 # View channels being logged
+~removelogchannel Lobby      # Stop logging Lobby
+```
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Logs are saved to the `Channel Logs` folder in your PO directory with timestamps.
 </Note>
+
+### Damage Calculator
+
+Quickly calculate damage:
+
+```bash
+~damagecalc 350:110:1.5:280:404
+```
+
+Format: `atk:movepower:modifier:def:hp`
+
+- `350` - Attacker's Attack stat
+- `110` - Move's base power
+- `1.5` - Modifier (e.g., Life Orb = 1.3, STAB = 1.5)
+- `280` - Defender's Defense stat  
+- `404` - Defender's HP stat
+
+### Pokédex Lookup
+
+View detailed Pokémon information:
+
+```bash
+~pokedex Garchomp              # View Garchomp at level 100, Gen 6
+~pokedex Garchomp:50           # View at level 50
+~pokedex Garchomp:100:5        # View in Gen 5
+```
+
+## Auto-Response
+
+Set up automatic PM responses when you're away:
+
+```bash
+~armessage I'm currently away, will respond later!
+~artype command              # Activate by command
+~aron                        # Turn auto-response on
+~aroff                       # Turn auto-response off
+```
+
+Or set it to activate automatically at specific times:
+
+```bash
+~artype time                 # Activate by time
+~artime 23:7                 # Active from 11 PM to 7 AM
+```
+
+## Advanced Features
+
+### YouTube Links
+
+Convert YouTube URLs to video titles automatically:
+
+```bash
+~ytlinks on                  # Enable YouTube link conversion
+~ytlinks off                 # Disable YouTube link conversion
+```
+
+<Warning>
+  This feature makes web requests and may cause lag on slower connections.
+</Warning>
+
+### Auth Symbols and Styles
+
+Customize how different auth levels appear:
+
+```bash
+~authsymbol 1:★              # Add ★ symbol for auth level 1
+~authsymbol 2:               # Remove symbol for auth level 2
+~authstyle 1:<b><u>          # Bold and underline auth level 1
+~authstyle 3:                # Remove styling for auth level 3
+```
+
+Auth levels: 0 (user), 1 (voice), 2 (driver), 3 (mod), 4 (owner)
+
+### Change Name
+
+Change your username without reconnecting:
+
+```bash
+~changename NewUsername      # Change to NewUsername
+```
+
+### Reconnect
+
+Quickly reconnect to the server:
+
+```bash
+~reconnect                   # Reconnect to server
+```
+
+## Saving Settings
+
+All your settings are automatically saved to `memory.json` when you make changes. If you need to reload settings:
+
+```bash
+~loadsettings                # Reload settings from file
+```
+
+## Next Steps
+
+Now that you know the basics, explore more:
+
+- Experiment with different formatting combinations
+- Set up your stalkwords and friends list
+- Customize your fonts and colors
+- Enable auto-updates to stay current
+
+<Tip>
+  Use `~commandslist` anytime to refresh your memory on available commands. Each category has its own help command for detailed information.
+</Tip>
+
+## Common Settings Combination
+
+Here's a typical setup for new users:
+
+```bash
+~etext on                    # Enable text formatting
+~greentext on                # Enable greentext
+~flash on                    # Enable flashes
+~updatealert on              # Get update notifications
+~friendflash on              # Get friend notifications
+~addstalkword shiny,tournament,giveaway
+```
+
+This gives you a fully-featured experience with all the most popular features enabled!

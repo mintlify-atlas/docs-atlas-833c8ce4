@@ -1,0 +1,264 @@
+---
+title: Social Features
+description: Friends list, auto-ignore, auto-responses, and notification features
+---
+
+Manage your social interactions with a comprehensive friends system, auto-ignore functionality, and customizable auto-responses.
+
+## Friends List
+
+Keep track of your friends and receive notifications when they come online.
+
+### Managing Friends
+
+<Accordion title="View Friends List">
+  ```bash
+  ~friends
+  ```
+  
+  Displays all your friends with their online status:
+  - **Green (online)** - Friend is currently logged in (clickable link to PM)
+  - **Red (offline)** - Friend is not online
+  
+  Example output:
+  ```
+  Your friends are: CrystalMoogle (online), PlayerTwo (offline), BattleMaster (online)
+  ```
+</Accordion>
+
+<Accordion title="Add Friends">
+  ```bash
+  ~addfriend Username
+  ~addfriend User1, User2, User3  # Add multiple friends
+  ```
+  
+  You can add multiple friends at once by separating names with commas.
+</Accordion>
+
+<Accordion title="Remove Friends">
+  ```bash
+  ~removefriend Username
+  ```
+  
+  Removes a friend from your list. The command is case-insensitive.
+</Accordion>
+
+### Friend Online Notifications
+
+When a friend logs in to the server, you'll see a notification:
+
+```
++ClientBot: User CrystalMoogle has logged in
+```
+
+The username is clickable and opens a PM window.
+
+## Friend Flash Notifications
+
+Enable audio/visual flash notifications when friends come online.
+
+```bash
+~friendflash on   # Enable friend flashes
+~friendsflash on  # Alternative spelling
+~friendflash off  # Disable friend flashes
+```
+
+<Note>
+When enabled, friend login notifications include a `<ping/>` which triggers a flash/sound alert.
+</Note>
+
+## Auto-Ignore List
+
+Automatically ignore specific users across all channels and sessions.
+
+### Managing the Ignore List
+
+<Accordion title="View Ignore List">
+  ```bash
+  ~ignorelist
+  ```
+  
+  Displays all users on your auto-ignore list.
+</Accordion>
+
+<Accordion title="Add Users to Ignore">
+  ```bash
+  ~addignore Username
+  ~addignore User1, User2, User3  # Add multiple users
+  ```
+  
+  Features:
+  - Users are automatically ignored when they're online
+  - Works across name changes (checks on player visibility)
+  - You cannot add yourself to the ignore list
+</Accordion>
+
+<Accordion title="Remove Users from Ignore">
+  ```bash
+  ~removeignore Username
+  ```
+  
+  Removes a user from the auto-ignore list and unignores them if they're currently online.
+</Accordion>
+
+### How Auto-Ignore Works
+
+- Users on the ignore list are **automatically ignored** when they log in
+- Messages from ignored users are **completely blocked** (chat, PMs, /me commands, rainbow text)
+- The script checks for ignored users even if they **change their name**
+- Ignores persist across client restarts
+
+<Tip>
+The auto-ignore system is more robust than PO's built-in ignore because it works even when users change names.
+</Tip>
+
+## Auto-Response System
+
+Set up automatic responses to PMs when you're unavailable.
+
+### Set Your Away Message
+
+```bash
+~armessage I am currently unavailable!
+~armessage AFK - Back in 30 minutes
+~armessage Battling right now, will respond later
+~armessage  # View current message (no parameter)
+```
+
+This message will be automatically sent to users who PM you.
+
+### Auto-Response Types
+
+Choose how to activate your auto-response:
+
+```bash
+~artype command  # Activate by manual command
+~artype time     # Activate based on time schedule
+```
+
+#### Command-Based Auto-Response
+
+<Accordion title="Manual Control">
+  When `artype` is set to `command`, you manually control when auto-responses are active:
+  
+  ```bash
+  ~artype command  # Set to command mode
+  ~aron            # Turn auto-response on
+  ~aroff           # Turn auto-response off
+  ```
+  
+  Use this when you want to manually enable away messages (e.g., going AFK temporarily).
+</Accordion>
+
+#### Time-Based Auto-Response
+
+<Accordion title="Scheduled Auto-Response">
+  When `artype` is set to `time`, auto-responses activate during specific hours:
+  
+  ```bash
+  ~artype time           # Set to time mode
+  ~artime 23:7           # Active from 11 PM to 7 AM
+  ~artime 9:17           # Active from 9 AM to 5 PM
+  ~artime 18:9           # Active from 6 PM to 9 AM (next day)
+  ```
+  
+  Format: `~artime starthour:endhour` (uses 24-hour format, 0-24)
+  
+  Use this for automatic away messages during sleep or work hours.
+</Accordion>
+
+### Auto-Response Behavior
+
+- Each user receives the auto-response **only once per session**
+- The response is sent when they **send you their first PM**
+- Prevents spam by tracking who has been responded to
+- Resets when you restart the client
+
+<Note>
+Both command and time types can be configured simultaneously, but only the active `artype` will be used.
+</Note>
+
+## Flash Notifications
+
+Control when and where you receive flash/ping notifications.
+
+### Global Flash Control
+
+```bash
+~flash on   # Enable all flash notifications
+~flash off  # Disable all flash notifications
+~flashes on # Alternative command name
+```
+
+### Channel-Specific Flash Control
+
+Disable flashes for specific channels:
+
+<Accordion title="Disable Flashes in Channels">
+  ```bash
+  ~flash off:Lobby            # Disable in Lobby
+  ~flash off:Trivia           # Disable in Trivia channel
+  ~flash off:Channel1,Chan2   # Disable in multiple channels
+  ```
+  
+  You won't receive flash notifications when mentioned in these channels.
+</Accordion>
+
+<Accordion title="Re-enable Flashes in Channels">
+  ```bash
+  ~flash on:Lobby   # Re-enable flashes in Lobby
+  ```
+  
+  Removes the channel from the no-flash list.
+</Accordion>
+
+### What Triggers Flashes
+
+Flash notifications occur when:
+- Your **username** is mentioned in chat
+- A **stalk word** appears in chat
+- A **friend comes online** (if friend flashes are enabled)
+- Someone **sends you a PM** (system notification)
+
+<Tip>
+Flashes only trigger when the PO window is inactive. If you're actively using the client, you won't be interrupted.
+</Tip>
+
+## Complete Social Setup Example
+
+Here's a full social configuration:
+
+```bash
+# Set up friends list
+~addfriend CrystalMoogle, PlayerTwo, BattleMaster
+~friendflash on
+
+# Configure auto-ignore
+~addignore Spammer, Troll123
+
+# Set up auto-response for nighttime
+~armessage I'm sleeping! Will respond in the morning.
+~artype time
+~artime 23:7  # 11 PM to 7 AM
+
+# Configure flash settings
+~flash on
+~flash off:Lobby  # Too busy for Lobby notifications
+
+# Add stalk words for topics you care about
+~addstalkword tournament, giveaway, legendary
+```
+
+## Social Command Reference
+
+View all social commands:
+
+```bash
+~socialcommands
+```
+
+This displays a complete list of friends, ignore, and auto-response commands.
+
+<Tip>
+All social settings are saved to `memory.json` and persist across client restarts.
+</Tip>

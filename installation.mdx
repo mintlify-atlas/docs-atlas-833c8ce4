@@ -1,0 +1,149 @@
+---
+title: Installation
+description: Step-by-step guide to installing and setting up PO User Scripts in your Pokémon Online client.
+---
+
+## Prerequisites
+
+Before installing PO User Scripts, ensure you have:
+
+- **Pokémon Online version 2.0.10 or higher** - The scripts require this version or newer to function correctly
+- **Safe Scripts disabled** - Most features require Safe Scripts to be turned off (see note below)
+
+<Note>
+  Safe Scripts is a security feature in Pokémon Online that restricts what scripts can do. While it protects against harmful scripts, PO User Scripts requires it to be disabled to access features like auto-updates, channel logging, and web-based functionality.
+  
+  You can disable Safe Scripts by unchecking the "Safe Scripts" box in the Script Window.
+</Note>
+
+## Installation Steps
+
+<Steps>
+  <Step title="Check for Script Window">
+    Click **Plugins** from the PO menu at the top of your client.
+    
+    If you see "Script Window" in the menu, skip to Step 5. Otherwise, continue to Step 2.
+  </Step>
+
+  <Step title="Open Plugin Manager">
+    Click **Plugin Manager** from the Plugins menu, then click **Add Plugin**.
+  </Step>
+
+  <Step title="Install ClientScripting.dll">
+    The Plugin Manager will open your "My Plugins" folder. Find the file named **ClientScripting.dll** and double-click it to install.
+    
+    <Note>
+      If you don't see ClientScripting.dll in your plugins folder, you may need to download it from the Pokémon Online website or update your PO client.
+    </Note>
+  </Step>
+
+  <Step title="Verify Installation">
+    Return to the **Plugins** menu and verify that "Script Window" now appears in the list.
+  </Step>
+
+  <Step title="Open Script Window">
+    Click **Script Window** from the Plugins menu. This will open the client scripting interface.
+  </Step>
+
+  <Step title="Load the Script">
+    Navigate to the [PO User Scripts GitHub repository](https://github.com/CrystalMoogle/PO-User-Scripts).
+    
+    Click on **script.js** (the merged script with all features), then click the **Raw** button to view the raw file.
+    
+    <Warning>
+      Make sure to use the **Raw** button! Copying from the regular GitHub page will include HTML formatting that will break the script.
+    </Warning>
+  </Step>
+
+  <Step title="Copy and Paste">
+    Select all the code (Ctrl+A / Cmd+A) and copy it (Ctrl+C / Cmd+C).
+    
+    Paste the code into the Script Window in Pokémon Online.
+  </Step>
+
+  <Step title="Apply the Script">
+    Click **OK** in the Script Window to load the script.
+    
+    The script will initialize and you should see a welcome message in your chat window.
+  </Step>
+</Steps>
+
+## Post-Installation
+
+After installing the script, you'll see a message prompting you to type `~commandslist` to get started. This will display all available commands.
+
+<Tip>
+  On first run, the script will create a `memory.json` file to store your settings and preferences. This file persists between sessions, so your customizations are saved automatically.
+</Tip>
+
+## Disabling Safe Scripts
+
+To access all features of PO User Scripts:
+
+1. Open the **Script Window** (Plugins → Script Window)
+2. Look for the **Safe Scripts** checkbox
+3. **Uncheck** the Safe Scripts option
+4. Click **OK** to apply
+
+<Warning>
+  Disabling Safe Scripts allows scripts to access your file system and make web requests. Only use scripts from trusted sources like the official PO User Scripts repository.
+</Warning>
+
+## Updating Scripts
+
+PO User Scripts includes a built-in update system:
+
+```bash
+~checkversion      # Check if updates are available
+~updatescripts     # Download and install the latest version
+~updatealert on    # Get automatic notifications about new versions
+```
+
+The update system will:
+- Fetch the latest script from GitHub
+- Preserve your settings during the update
+- Reload the script automatically
+- Show you what changed in the new version
+
+## Alternative Scripts
+
+The repository includes several script options:
+
+- **script.js** - The main merged script with all features (recommended)
+- **Merged Script.js** - Legacy version of the merged script
+- **AuctionScript.js** - Specialized script for running auctions
+- **Legacy/** - Older individual scripts for specific features
+
+<Note>
+  For most users, **script.js** is the best choice as it includes all features in one convenient package.
+</Note>
+
+## Troubleshooting
+
+### Script Window doesn't appear in Plugins menu
+
+- Verify ClientScripting.dll is in your plugins folder
+- Try restarting Pokémon Online after installing the plugin
+- Update to the latest version of Pokémon Online
+
+### Script fails to load
+
+- Make sure you clicked "Raw" before copying the script
+- Verify you copied the entire script (check the last line is complete)
+- Try clearing the Script Window and pasting again
+
+### Features aren't working
+
+- Check that Safe Scripts is disabled for full functionality
+- Verify you're running PO version 2.0.10 or higher
+- Use `~loadsettings` to reload your settings if needed
+
+### Commands not recognized
+
+- The default command symbol is `~` (tilde)
+- If you changed it and forgot, type `reset symbol` to restore the default
+- Check the command spelling with `~commandslist`
+
+## Next Steps
+
+Now that you have PO User Scripts installed, head over to the [Quick Start Guide](/quickstart) to learn how to use the essential commands and customize your experience.

@@ -1,0 +1,299 @@
+---
+title: Formatting Commands
+description: Customize text appearance, colors, and styling in PO
+---
+
+## Overview
+
+Formatting commands allow you to customize how messages appear in your client, including enriched text, greentext, colors, fonts, and bot styling.
+
+## Enriched Text
+
+Enriched text allows you to use special characters for inline formatting:
+
+<CodeGroup>
+```
+~etext on
+```
+```
+~etext off
+```
+</CodeGroup>
+
+<ParamField path="state" type="string">
+  Set to `on` or `off`. If omitted, toggles the current state.
+</ParamField>
+
+When enabled, you can use these formatting patterns:
+
+- `*word*` - **bold** text
+- `/word/` or `\word\` - *italic* text  
+- `_word_` - <u>underlined</u> text
+
+<Note>
+  Enriched text formatting only works on words without spaces (e.g., `*hello*` works, but `*hello world*` does not).
+</Note>
+
+## Greentext
+
+Greentext colors any message starting with `>` in a green color:
+
+```
+~greentext on
+```
+
+<ParamField path="state" type="string">
+  Set to `on` or `off`. If omitted, toggles the current state.
+</ParamField>
+
+### Customize Greentext Color
+
+Change the color used for greentext:
+
+```
+~greentextcolour #789922
+```
+
+<ParamField path="color" type="string" required>
+  Any valid CSS color value (hex codes, color names, etc.)
+</ParamField>
+
+<Accordion title="Accepted color formats">
+  - Hex codes: `#789922`, `#FF0000`
+  - Color names: `red`, `blue`, `green`
+  - RGB values: `rgb(120, 153, 34)`
+  
+  Leave blank or omit to reset to default: `#789922`
+</Accordion>
+
+<Note>
+  This command accepts both US (`greentextcolor`) and UK (`greentextcolour`) spelling.
+</Note>
+
+## Highlight Color
+
+Customize the background color used when your name or stalkwords are mentioned:
+
+```
+~highlight #ffcc00
+```
+
+<ParamField path="color" type="string" required>
+  Any valid CSS color value for the highlight background
+</ParamField>
+
+**Example:**
+```
+~highlight yellow
+~highlight #ff6600
+```
+
+Omit the color parameter to reset to default (`#ffcc00`).
+
+## ClientBot Customization
+
+Customize the appearance of the client bot that displays system messages:
+
+### Change Bot Color
+
+```
+~changebotcolour #3DAA68
+```
+
+<ParamField path="color" type="string" required>
+  Any valid CSS color value for the bot's name
+</ParamField>
+
+### Change Bot Name
+
+```
+~changebotname MyCustomBot
+```
+
+<ParamField path="name" type="string" required>
+  The new name for your client bot (default: `+ClientBot`)
+</ParamField>
+
+**Example:**
+```
+~changebotname Helper
+~changebotname [System]
+```
+
+### Change Bot Style
+
+Apply HTML formatting to the bot's name:
+
+```
+~changebotstyle <b><i>
+```
+
+<ParamField path="htmltag" type="string">
+  HTML start tags to style the bot name. Use only opening tags (no closing tags).
+</ParamField>
+
+**Common styles:**
+- `<b>` - bold
+- `<i>` - italic
+- `<u>` - underline
+- `<b><i>` - bold and italic
+
+Omit the parameter to remove all styling.
+
+<Warning>
+  Only use opening tags (e.g., `<b>`). Do not include closing tags (e.g., `</b>`). The system handles closing tags automatically.
+</Warning>
+
+### Reset Bot to Defaults
+
+Restore all bot settings to their default values:
+
+```
+~resetbot
+```
+
+This resets:
+- Name: `+ClientBot`
+- Color: `#3DAA68`
+- Style: `<b>`
+
+## Auth Symbol Customization
+
+Customize the symbols displayed before usernames based on their authority level:
+
+```
+~authsymbols 1:+
+```
+
+<ParamField path="auth" type="number" required>
+  Authority level (0-4)
+</ParamField>
+
+<ParamField path="symbol" type="string">
+  The symbol to display. Leave blank to remove the symbol for that auth level.
+</ParamField>
+
+**Auth levels:**
+- `0` - Regular users
+- `1` - Voice/Moderator
+- `2` - Moderator  
+- `3` - Administrator
+- `4` - Owner
+
+**Examples:**
+```
+~authsymbols 1:@
+~authsymbols 3:★
+~authsymbols 0:      # Remove symbol for regular users
+```
+
+## Auth Style Customization
+
+Customize the HTML styling for usernames based on authority level:
+
+```
+~authstyle 1:<b><i>
+```
+
+<ParamField path="auth" type="number" required>
+  Authority level (0-4)
+</ParamField>
+
+<ParamField path="htmltag" type="string">
+  HTML start tags for styling. Leave blank to remove styling.
+</ParamField>
+
+**Examples:**
+```
+~authstyle 3:<b><u>
+~authstyle 1:<i>
+~authstyle 0:         # Remove styling for regular users
+```
+
+<Warning>
+  Only use opening tags. Do not include closing tags.
+</Warning>
+
+## Font Customization
+
+The `~font` command allows you to customize various aspects of your text appearance:
+
+```
+~font type:modifier
+```
+
+<ParamField path="type" type="string" required>
+  The aspect of the font to modify: `colour`, `color`, `style`, `type`, or `size`
+</ParamField>
+
+<ParamField path="modifier" type="string">
+  The value to set. Leave blank to reset to default.
+</ParamField>
+
+### Font Color
+
+Change the color of all your text:
+
+```
+~font color:red
+~font colour:#FF0000
+```
+
+Default: `#000000` (black)
+
+### Font Style
+
+Apply HTML styling to all your text:
+
+```
+~font style:<b>
+~font style:<i>
+~font style:<b><i>
+```
+
+Default: No styling
+
+<Note>
+  Use only opening tags. Closing tags are handled automatically.
+</Note>
+
+### Font Type
+
+Change the font face:
+
+```
+~font type:Arial
+~font type:Comic Sans MS
+~font type:Courier New
+```
+
+Default: System default font
+
+### Font Size
+
+Change the font size:
+
+```
+~font size:4
+~font size:5
+```
+
+<ParamField path="size" type="number">
+  Font size value (1-7). Default is 3.
+</ParamField>
+
+## Quick Reference
+
+| Command | Purpose | Example |
+|---------|---------|----------|
+| `~etext on/off` | Toggle enriched text | `~etext on` |
+| `~greentext on/off` | Toggle greentext | `~greentext on` |
+| `~greentextcolour` | Set greentext color | `~greentextcolour #789922` |
+| `~highlight` | Set highlight color | `~highlight yellow` |
+| `~changebotcolour` | Set bot color | `~changebotcolour #3DAA68` |
+| `~changebotname` | Set bot name | `~changebotname Helper` |
+| `~changebotstyle` | Set bot style | `~changebotstyle <b>` |
+| `~resetbot` | Reset bot to defaults | `~resetbot` |
+| `~authsymbols` | Set auth symbols | `~authsymbols 1:+` |
+| `~authstyle` | Set auth styling | `~authstyle 3:<b>` |
+| `~font` | Customize font | `~font color:red` |

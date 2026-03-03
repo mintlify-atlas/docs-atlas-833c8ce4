@@ -1,0 +1,312 @@
+---
+title: Script Management Commands
+description: Update scripts, manage versions, and work with plugins
+---
+
+## Overview
+
+Script management commands allow you to keep your client scripts up-to-date, view version information, check changelogs, and manage plugins.
+
+<Warning>
+  Most script management commands require **Safe Scripts** to be disabled. If Safe Scripts is enabled, you'll receive a warning and the command will not execute.
+</Warning>
+
+## Updating Scripts
+
+### Update Main Scripts
+
+Download and install the latest version of the client scripts:
+
+```
+~updatescripts
+```
+
+This command:
+1. Fetches the latest script from GitHub
+2. Validates the download
+3. Updates your scripts and reloads them
+4. Saves the new version to your local files
+
+<Note>
+  The script automatically backs up your old scripts before updating. If the update fails, it will restore the previous version.
+</Note>
+
+### Update from Custom URL
+
+You can update from a custom URL instead of the default GitHub repository:
+
+```
+~updatescripts https://example.com/custom-script.js
+```
+
+<ParamField path="url" type="string">
+  Custom HTTPS or HTTP URL to download scripts from
+</ParamField>
+
+**Example:**
+```
+~updatescripts https://raw.githubusercontent.com/username/fork/master/script.js
+```
+
+## Version Information
+
+### Check Current Version
+
+View the current version of your installed scripts:
+
+```
+~versions
+```
+
+This displays all available versions from the changelog, helping you see which versions exist and compare with your current version.
+
+### Check for Updates
+
+Manually check if a newer version is available:
+
+```
+~checkversion
+```
+
+The command will:
+- Display your current version
+- Check the latest version on GitHub
+- Notify you if an update is available
+- Show the type of update (major, minor, or bug fix)
+
+**Update types:**
+- **Major Release** - Huge changes to functionality
+- **Minor Release** - New features added
+- **Bug fixes/Minor Update** - Bug fixes and small improvements
+
+### Automatic Update Alerts
+
+Get notified automatically when new versions are available:
+
+```
+~updatealert on
+~updatealert off
+```
+
+<ParamField path="state" type="string" required>
+  Set to `on` or `off`
+</ParamField>
+
+When enabled:
+- Automatically checks for updates when you log in
+- Displays an alert if a new version is available
+- Shows the update type and changelog command
+
+**Example notification:**
+```
+A client script update is available, type: Minor Release (new features)
+Use ~updatescripts to update. Use ~changelog 2.0.11 to see the changes
+```
+
+## Changelog
+
+View detailed information about specific versions:
+
+```
+~changelog 2.0.11
+```
+
+<ParamField path="version" type="string" required>
+  The version number to view changelog for
+</ParamField>
+
+This displays:
+- All changes made in that version
+- Bug fixes
+- New features
+- Breaking changes
+
+**Example:**
+```
+~changelog 2.0.10
+~changelog 2.0.8
+```
+
+<Note>
+  Use `~versions` first to see what version numbers are available.
+</Note>
+
+## Plugin Management
+
+Plugins extend the functionality of PO User Scripts with additional features.
+
+### Add a Plugin
+
+Install a new plugin from the default repository or a custom URL:
+
+```
+~addplugin plugin-name.js
+```
+
+<ParamField path="filename" type="string" required>
+  Plugin filename from the repository, or a full URL to the plugin file
+</ParamField>
+
+**From default repository:**
+```
+~addplugin battlelogs.js
+~addplugin customfeature.js
+```
+
+**From custom URL:**
+```
+~addplugin https://example.com/myplugin.js
+```
+
+The command will:
+1. Download the plugin
+2. Save it to your ClientScripts folder
+3. Load the plugin immediately
+4. Add it to your saved plugins list
+
+### Update a Plugin
+
+Update an existing plugin to its latest version:
+
+```
+~updateplugin plugin-name.js
+```
+
+<ParamField path="filename" type="string" required>
+  The filename of the plugin to update
+</ParamField>
+
+**Example:**
+```
+~updateplugin battlelogs.js
+```
+
+This:
+- Re-downloads the plugin from its source
+- Overwrites the old version
+- Reloads all plugins
+
+<Note>
+  The plugin must already be installed. Use `~addplugin` for new plugins.
+</Note>
+
+## Safe Scripts
+
+If you have Safe Scripts enabled, you'll see this message when trying to use script management commands:
+
+```
+You have safescripts on, you will not be able to update your scripts through 
+the internet, though it should help against any harmful scripts, to turn it 
+off, untick the box in the Script Window
+```
+
+### Disabling Safe Scripts
+
+1. Open the Script Window in Pokémon Online
+2. Uncheck the "Safe Scripts" checkbox
+3. Scripts will now be able to download and update
+
+<Warning>
+  Only disable Safe Scripts if you trust the source of your scripts. Safe Scripts protects against potentially harmful code.
+</Warning>
+
+## Update Workflow
+
+Here's a recommended workflow for keeping scripts updated:
+
+### 1. Enable Update Alerts
+
+```
+~updatealert on
+```
+
+### 2. When Notified of Update
+
+```
+# Check what version is available
+~checkversion
+
+# View the changelog
+~changelog 2.0.11
+
+# If changes look good, update
+~updatescripts
+```
+
+### 3. Regular Maintenance
+
+```
+# Periodically check versions
+~versions
+
+# Update plugins
+~updateplugin plugin1.js
+~updateplugin plugin2.js
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Update fails with connection error">
+    **Possible causes:**
+    - GitHub may be temporarily down
+    - SSL certificate issues
+    - Network connectivity problems
+    
+    **Solutions:**
+    - Wait and try again later
+    - Check your internet connection
+    - Try updating from a custom URL
+  </Accordion>
+  
+  <Accordion title="Scripts updated but features not working">
+    **Solution:**
+    - Completely restart Pokémon Online
+    - Check that Safe Scripts is disabled
+    - Verify the update completed successfully
+  </Accordion>
+  
+  <Accordion title="Can't find plugin to update">
+    **Error:** "This is not a valid script plugin"
+    
+    **Solution:**
+    - Check the exact filename (case-sensitive)
+    - Use `~addplugin` if the plugin isn't installed yet
+    - Verify the plugin file exists in ClientScripts folder
+  </Accordion>
+  
+  <Accordion title="Changelog shows 'Version does not exist'">
+    **Solution:**
+    - Use `~versions` to see available versions
+    - Ensure you're using the exact version number
+    - Check for typos in the version string
+  </Accordion>
+</AccordionGroup>
+
+## Quick Reference
+
+| Command | Purpose | Example |
+|---------|---------|----------|
+| `~updatescripts` | Update to latest version | `~updatescripts` |
+| `~versions` | List all versions | `~versions` |
+| `~changelog` | View version changes | `~changelog 2.0.11` |
+| `~checkversion` | Check for updates | `~checkversion` |
+| `~updatealert` | Toggle update notifications | `~updatealert on` |
+| `~addplugin` | Install a plugin | `~addplugin plugin.js` |
+| `~updateplugin` | Update a plugin | `~updateplugin plugin.js` |
+
+## Version History
+
+Current version: **2.0.11**
+
+To see the complete version history and changes, use:
+
+```
+~versions
+```
+
+Then view individual changelogs with:
+
+```
+~changelog <version>
+```

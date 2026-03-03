@@ -1,0 +1,277 @@
+---
+title: Customization
+description: Customize the appearance and behavior of your PO User Scripts
+---
+
+Personalize your Pokémon Online experience with extensive customization options for command symbols, bot appearance, auth styling, and more.
+
+## Command Symbol Customization
+
+Change the prefix character used for client commands.
+
+### Change Command Symbol
+
+```bash
+~commandsymbol !   # Change to !
+~commandsymbol /   # Change to /
+~commandsymbol $   # Change to $
+```
+
+<Note>
+The command symbol must be exactly 1 character long.
+</Note>
+
+<Tip>
+If you forget your command symbol, type `reset symbol` (no quotes) anywhere to revert it back to `~`
+</Tip>
+
+### Warning About Common Symbols
+
+If you use `!` or `/`, you'll see a warning:
+
+<Warning>
+**Warning:** This symbol is the same one used for most server scripts. You can still use it for client scripts, but it may interfere with server ones.
+</Warning>
+
+Choose a unique symbol like `~` (default), `$`, or `%` to avoid conflicts.
+
+## Bot Name and Color
+
+ClientBot is the internal bot that displays script messages. Customize its appearance to match your preferences.
+
+### Default Settings
+
+```javascript
+Name: +ClientBot
+Color: #3DAA68 (green)
+Style: <b> (bold)
+```
+
+### Customization Commands
+
+<Accordion title="Change Bot Name">
+  ```bash
+  ~changebotname MyBot
+  ~changebotname [ScriptBot]
+  ```
+  
+  Set any custom name for your client bot.
+</Accordion>
+
+<Accordion title="Change Bot Color">
+  ```bash
+  ~changebotcolor #3DAA68   # Hex color code
+  ~changebotcolour #FF5733  # British spelling also supported
+  ~changebotcolor red       # Named colors work too
+  ```
+  
+  Both American and British spellings are accepted.
+</Accordion>
+
+<Accordion title="Change Bot Style">
+  ```bash
+  ~changebotstyle <b>        # Bold only
+  ~changebotstyle <b><i>     # Bold and italic
+  ~changebotstyle <i>        # Italic only
+  ~changebotstyle            # Remove styling (no parameter)
+  ```
+  
+  Use HTML start tags only. End tags are handled automatically.
+</Accordion>
+
+### Reset to Defaults
+
+```bash
+~resetbot  # Reset name, color, and style to defaults
+```
+
+This command resets:
+- Name → `+ClientBot`
+- Color → `#3DAA68`
+- Style → `<b>`
+
+## Auth Symbols and Styles
+
+Customize how user authority levels are displayed in chat.
+
+### Auth Levels
+
+```
+0 - Regular user
+1 - Moderator
+2 - Administrator  
+3 - Owner
+4 - Server/Bot messages
+```
+
+### Default Auth Configuration
+
+```javascript
+auth_symbol: {
+  "0": "",     // No symbol for regular users
+  "1": "+",    // + for moderators
+  "2": "+",    // + for admins
+  "3": "+",    // + for owners
+  "4": ""      // No symbol for bots
+}
+
+auth_style: {
+  "0": "<b>",      // Bold for regular users
+  "1": "<b><i>",   // Bold italic for moderators
+  "2": "<b><i>",   // Bold italic for admins
+  "3": "<b><i>",   // Bold italic for owners
+  "4": "<b>"       // Bold for bots
+}
+```
+
+### Customize Auth Symbols
+
+```bash
+~authsymbol 0:★         # Add star for regular users
+~authsymbol 1:@         # Use @ for moderators
+~authsymbol 2:#         # Use # for admins
+~authsymbol 3:★         # Use star for owners
+~authsymbol 1:          # Remove symbol (leave blank)
+```
+
+<Note>
+The format is `~authsymbol auth:symbol`. If symbol is left blank, it removes the current auth symbol.
+</Note>
+
+### Customize Auth Styles
+
+```bash
+~authstyle 0:<b>         # Bold for users
+~authstyle 1:<b><i>      # Bold italic for mods
+~authstyle 2:<u><b>      # Underline bold for admins
+~authstyle 3:<b><i><u>   # Bold italic underline for owners
+```
+
+<Note>
+Use start tags only (e.g., `<b>` not `</b>`). End tags are automatically generated.
+</Note>
+
+<Warning>
+You cannot leave the style parameter blank for `~authstyle`. The format requires both parameters: `~authstyle auth:htmltag`
+</Warning>
+
+## Font Customization Options
+
+View detailed font customization help:
+
+```bash
+~fontcommands
+```
+
+This displays:
+
+### Font Types
+
+| Type | Description | Example |
+|------|-------------|----------|
+| `color` or `colour` | Font color | `~font color:red` |
+| `style` | Font style (HTML tags) | `~font style:<b><i>` |
+| `type` | Font face | `~font type:Arial` |
+| `size` | Font size (numeric) | `~font size:4` |
+
+### Font Color
+
+```bash
+~font color:red        # Named color
+~font color:#FF0000    # Hex code
+~font color:#000000    # Black (default)
+~font color:           # Reset to default
+```
+
+### Font Style
+
+```bash
+~font style:<b>        # Bold
+~font style:<i>        # Italic
+~font style:<u>        # Underline
+~font style:<b><i>     # Bold and italic
+~font style:<b><i><u>  # All three
+~font style:           # Reset to no styling
+```
+
+<Tip>
+End tags are not needed. The script automatically adds closing tags in the correct order.
+</Tip>
+
+### Font Face
+
+```bash
+~font type:Arial
+~font type:Courier New
+~font type:Georgia
+~font type:Verdana
+~font type:  # Reset to default
+```
+
+Any valid font name can be used.
+
+### Font Size
+
+```bash
+~font size:1   # Very small
+~font size:2   # Small
+~font size:3   # Normal (default)
+~font size:4   # Large
+~font size:5   # Very large
+~font size:    # Reset to default (3)
+```
+
+<Note>
+Size must be a number. Non-numeric values will reset to default.
+</Note>
+
+## Highlight Colors
+
+Customize the background color used when you're mentioned.
+
+```bash
+~highlight #ffcc00     # Yellow (default)
+~highlight #ff0000     # Red
+~highlight #00ff00     # Green
+~flashcolour #ffcc00   # Alternative command name
+~highlight             # Reset to default
+```
+
+The highlight uses CSS `BACKGROUND-COLOR` property.
+
+## Complete Customization Example
+
+Here's a full setup example:
+
+```bash
+# Set command symbol
+~commandsymbol $
+
+# Customize ClientBot
+$changebotname [Helper]
+$changebotcolor #5865F2
+$changebotstyle <b><i>
+
+# Set auth symbols
+$authsymbol 1:@
+$authsymbol 2:#
+$authsymbol 3:★
+
+# Set auth styles
+$authstyle 1:<b>
+$authstyle 2:<b><i>
+$authstyle 3:<b><i><u>
+
+# Customize your font
+$font color:#2C2F33
+$font style:<b>
+$font type:Segoe UI
+$font size:3
+
+# Set highlight color
+$highlight #7289DA
+```
+
+<Tip>
+All settings are automatically saved to `memory.json` and persist across restarts.
+</Tip>

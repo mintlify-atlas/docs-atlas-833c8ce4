@@ -1,0 +1,371 @@
+---
+title: Configuration
+description: Understanding the memory.json settings file
+---
+
+PO User Scripts stores all settings in a `memory.json` file in your PO directory. This file is automatically created on first run and updated whenever you change settings.
+
+## The memory.json File
+
+### File Location
+
+The `memory.json` file is stored in your Pokemon Online root directory, alongside the main script file.
+
+### Automatic Management
+
+Settings are:
+- **Loaded** on script startup
+- **Saved** after each setting change
+- **Reset** to defaults if the file is corrupted
+- **Created** automatically on first run
+
+## Default Settings Structure
+
+Here's the complete default configuration extracted from `script.js:85-131`:
+
+```json
+{
+  "etext": false,
+  "autoidle": false,
+  "nochallenge": false,
+  "tgreentext": false,
+  "flash": true,
+  "autoresponse": false,
+  "friendsflash": false,
+  "checkversion": false,
+  "youtube": false,
+  "clientbotname": "+ClientBot",
+  "clientbotcolour": "#3DAA68",
+  "clientbotstyle": "<b>",
+  "greentext": "#789922",
+  "fontcolour": "#000000",
+  "fonttype": "",
+  "fontsize": 3,
+  "fontstyle": "",
+  "commandsymbol": "~",
+  "hilight": "BACKGROUND-COLOR: #ffcc00",
+  "armessage": "I am currently unavailable!",
+  "arstart": "",
+  "arend": "",
+  "artype": "command",
+  "userplugins": [],
+  "stalkwords": [],
+  "friends": [],
+  "ignore": [],
+  "logchannel": [],
+  "fchannel": [],
+  "auth_symbol": {
+    "0": "",
+    "1": "+",
+    "2": "+",
+    "3": "+",
+    "4": ""
+  },
+  "auth_style": {
+    "0": "<b>",
+    "1": "<b><i>",
+    "2": "<b><i>",
+    "3": "<b><i>",
+    "4": "<b>"
+  }
+}
+```
+
+## Configuration Settings Reference
+
+### Feature Toggles
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `etext` | boolean | `false` | Enables enriched text formatting (`*bold*`, `/italic/`, `_underline_`) |
+| `autoidle` | boolean | `false` | Automatically sets you as away/idle |
+| `nochallenge` | boolean | `false` | Ignores all battle challenges without going idle |
+| `tgreentext` | boolean | `false` | Enables 4chan-style greentext (lines starting with `>`) |
+| `flash` | boolean | `true` | Enables window flashing when your name is mentioned |
+| `autoresponse` | boolean | `false` | Automatically responds to PMs |
+| `friendsflash` | boolean | `false` | Flashes when a friend logs in |
+| `checkversion` | boolean | `false` | Automatically checks for script updates on startup |
+| `youtube` | boolean | `false` | Converts YouTube links to video titles (may cause lag) |
+
+### Visual Customization
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `clientbotname` | string | `"+ClientBot"` | Name displayed for client bot messages |
+| `clientbotcolour` | string | `"#3DAA68"` | Hex color code for client bot name |
+| `clientbotstyle` | string | `"<b>"` | HTML style tags for client bot name (start tag only) |
+| `greentext` | string | `"#789922"` | Hex color code for greentext |
+| `fontcolour` | string | `"#000000"` | Your default message text color |
+| `fonttype` | string | `""` | Font face for your messages |
+| `fontsize` | number | `3` | Font size for your messages |
+| `fontstyle` | string | `""` | HTML style tags for your messages |
+| `hilight` | string | `"BACKGROUND-COLOR: #ffcc00"` | CSS style for highlighted mentions |
+
+### Interface
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `commandsymbol` | string | `"~"` | Character used to trigger commands |
+
+### Auto-Response
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `armessage` | string | `"I am currently unavailable!"` | Message sent when auto-response is active |
+| `arstart` | string | `""` | Start hour for time-based auto-response (0-24) |
+| `arend` | string | `""` | End hour for time-based auto-response (0-24) |
+| `artype` | string | `"command"` | Auto-response trigger: `"command"` or `"time"` |
+
+### Lists and Arrays
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `userplugins` | array | `[]` | List of installed plugin filenames |
+| `stalkwords` | array | `[]` | Words that trigger highlights/flashes |
+| `friends` | array | `[]` | Usernames on your friends list |
+| `ignore` | array | `[]` | Usernames to automatically ignore |
+| `logchannel` | array | `[]` | Channels to save message logs from |
+| `fchannel` | array | `[]` | Channels where flashing is disabled |
+
+### Auth Customization
+
+#### auth_symbol
+
+Custom symbols to display before usernames based on auth level:
+
+```json
+"auth_symbol": {
+  "0": "",     // Regular user
+  "1": "+",    // Voice
+  "2": "+",    // Moderator
+  "3": "+",    // Admin
+  "4": ""      // Owner
+}
+```
+
+Modify with: `~authsymbol level:symbol`
+
+#### auth_style
+
+HTML formatting for usernames based on auth level:
+
+```json
+"auth_style": {
+  "0": "<b>",      // Regular user: bold
+  "1": "<b><i>",   // Voice: bold + italic
+  "2": "<b><i>",   // Moderator: bold + italic
+  "3": "<b><i>",   // Admin: bold + italic
+  "4": "<b>"       // Owner: bold
+}
+```
+
+Modify with: `~authstyle level:htmltag`
+
+## Loading Settings
+
+### Automatic Loading
+
+Settings are loaded automatically:
+1. When you start Pokemon Online
+2. When the script initializes
+3. After updating the script
+
+### Manual Loading with ~loadsettings
+
+Reload settings from `memory.json` without restarting:
+
+```
+~loadsettings
+```
+
+**Use cases:**
+- After manually editing `memory.json`
+- To revert changes made during the session
+- To recover from a settings error
+
+From `script.js:892-896`:
+```javascript
+if (command === "loadsettings") {
+    sys.stopEvent();
+    Utilities.loadSettings(undefined, undefined, false);
+    return;
+}
+```
+
+## Saving Settings
+
+Settings are automatically saved to `memory.json` whenever you:
+- Change any setting via command
+- Add/remove friends, stalkwords, or ignore list entries
+- Install or update plugins
+- Modify formatting options
+
+<Warning>
+Safe Scripts must be **disabled** for settings to save. If Safe Scripts is enabled, settings will only persist for the current session.
+</Warning>
+
+From `script.js:167-170`:
+```javascript
+if(!sys.isSafeScripts()) {
+    sys.writeToFile('memory.json', JSON.stringify(settings));
+}
+```
+
+## Error Handling
+
+### Corrupted Settings
+
+If `memory.json` is corrupted or contains invalid JSON:
+
+1. An error message is displayed:
+   ```
+   +ClientBot: Error with your settings: [error details]
+   +ClientBot: Loading default settings
+   ```
+
+2. Default settings are loaded automatically
+3. You can save over the corrupted file
+
+From `script.js:76-82`:
+```javascript
+catch (e) {
+    sendBotMessage("Error with your settings: " + e);
+    if (defaultUsed !== true) {
+        sendBotMessage("Loading default settings");
+        this.loadDefaultSettings();
+    }
+}
+```
+
+### Empty Settings File
+
+On first run (empty `memory.json`):
+
+```
++ClientBot: Type ~commandslist to get started!
+```
+
+Defaults are loaded and saved automatically.
+
+## Configuration by Feature
+
+### Text Formatting
+
+Related settings:
+- `etext` - Master toggle for enriched text
+- `tgreentext` - Enable greentext
+- `greentext` - Greentext color
+- `fontcolour`, `fonttype`, `fontsize`, `fontstyle` - Your message style
+
+**Commands:** `~etext`, `~greentext`, `~greentextcolour`, `~font`
+
+### Notifications
+
+Related settings:
+- `flash` - Master flash toggle
+- `fchannel` - Channels with flash disabled
+- `friendsflash` - Flash on friend login
+- `stalkwords` - Words that trigger flashes
+- `hilight` - Highlight color
+
+**Commands:** `~flash`, `~highlight`, `~friendflash`, `~addstalkword`, `~removestalkword`
+
+### Auto-Response
+
+Related settings:
+- `autoresponse` - Active state (for command mode)
+- `artype` - `"command"` or `"time"`
+- `armessage` - Response message
+- `arstart`, `arend` - Time range (24-hour format)
+
+**Commands:** `~armessage`, `~artype`, `~artime`, `~aron`, `~aroff`
+
+### Client Bot Appearance
+
+Related settings:
+- `clientbotname` - Display name
+- `clientbotcolour` - Name color
+- `clientbotstyle` - HTML formatting
+
+**Commands:** `~changebotname`, `~changebotcolour`, `~changebotstyle`, `~resetbot`
+
+### Social Features
+
+Related settings:
+- `friends` - Friends list
+- `ignore` - Ignore list
+- `stalkwords` - Highlight words
+
+**Commands:** `~friends`, `~addfriend`, `~removefriend`, `~ignorelist`, `~addignore`, `~removeignore`
+
+### Plugins
+
+Related settings:
+- `userplugins` - Installed plugins
+
+**Commands:** `~addplugin`, `~updateplugin`
+
+### Channel Logging
+
+Related settings:
+- `logchannel` - Channels to log
+
+**Commands:** `~logchannels`, `~addlogchannel`, `~removelogchannel`
+
+<Note>
+Channel logs are saved to `Channel Logs/[Channel Name] [Date].txt` with timestamps.
+</Note>
+
+## Manual Editing
+
+### When to Manually Edit
+
+- Bulk changes to lists (friends, stalkwords, etc.)
+- Copying settings between installations
+- Advanced auth symbol/style customization
+- Recovering from command mistakes
+
+### How to Manually Edit
+
+1. **Close Pokemon Online** (or be ready to reload)
+2. Open `memory.json` in a text editor
+3. Make your changes (ensure valid JSON)
+4. Save the file
+5. Run `~loadsettings` or restart PO
+
+<Warning>
+**Important:**
+- Ensure the JSON is valid (no trailing commas, proper quotes)
+- Back up `memory.json` before editing
+- Use `~loadsettings` to test your changes
+- Invalid JSON will trigger error handling and load defaults
+</Warning>
+
+## Backup and Migration
+
+To backup your settings:
+```bash
+cp memory.json memory.json.backup
+```
+
+To migrate to a new installation:
+1. Copy `memory.json` to the new PO directory
+2. Start Pokemon Online
+3. Settings will load automatically
+
+## Safe Scripts Limitations
+
+When Safe Scripts is enabled:
+
+- Settings load normally from `memory.json`
+- Settings **cannot be saved** to disk
+- Changes persist only for the current session
+- Plugin installation/updates are disabled
+- Channel logging is disabled
+
+You'll see this message when attempting file operations:
+```
++ClientBot: You have safescripts on, you will not be able to update your
+scripts through the internet, though it should help against any harmful
+scripts, to turn it off, untick the box in the Script Window
+```

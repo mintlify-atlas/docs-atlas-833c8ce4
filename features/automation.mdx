@@ -1,0 +1,333 @@
+---
+title: Automation
+description: Auto-idle, challenge blocking, channel logging, and automation features
+---
+
+Automate repetitive tasks and customize your availability with intelligent automation features.
+
+## Auto-Idle Mode
+
+Automatically set your status to "away" when connected to the server.
+
+### Commands
+
+```bash
+~idle on   # Enable auto-idle
+~idle off  # Disable auto-idle
+~idle      # Toggle auto-idle
+```
+
+### How Auto-Idle Works
+
+- When enabled, you are **automatically set to away** upon login
+- Your status shows as **idle/away** to other users
+- You can still chat and battle normally while idle
+- Useful for indicating you're semi-AFK or not actively looking for battles
+- Status persists across channel changes
+
+<Note>
+Auto-idle activates during the `playerLogin` event, ensuring you're marked away as soon as you connect.
+</Note>
+
+### Use Cases
+
+- **Background presence** - Stay logged in while doing other tasks
+- **Selective availability** - Show you're online but not actively seeking battles
+- **Persistent idle status** - No need to manually set idle after every login
+
+## Challenge Ignore Mode
+
+Block all incoming battle challenges without setting yourself to idle.
+
+```bash
+~ignorechallenges on   # Ignore all challenges
+~ignorechallenges off  # Accept challenges normally
+~ignorechallenges      # Toggle challenge blocking
+```
+
+### Benefits
+
+<Accordion title="Appear Available While Blocking Challenges">
+  - Your status remains **active/online** (not idle)
+  - Other users see you as available
+  - All battle challenges are **automatically rejected**
+  - You can still **send challenges** to others
+  
+  Perfect for when you want to chat and spectate but not battle.
+</Accordion>
+
+<Accordion title="Selective Battling">
+  You can:
+  - Block random challenges from strangers
+  - Still initiate battles with friends on your terms
+  - Avoid interruptions while team building or trading
+</Accordion>
+
+### Difference from Auto-Idle
+
+| Feature | Auto-Idle | Ignore Challenges |
+|---------|-----------|------------------|
+| Status shown | Away/Idle | Online/Active |
+| Blocks challenges | Yes | Yes |
+| Can send challenges | Yes | Yes |
+| Indicates availability | No | Yes (but selective) |
+
+<Tip>
+Use `~ignorechallenges on` when you're actively chatting but don't want battle interruptions. Use `~idle on` when you're genuinely AFK.
+</Tip>
+
+## Channel Logging
+
+Automatically save all chat messages from specific channels to text files.
+
+### Managing Log Channels
+
+<Accordion title="View Logged Channels">
+  ```bash
+  ~logchannels
+  ```
+  
+  Displays all channels currently being logged.
+</Accordion>
+
+<Accordion title="Add Channels to Log">
+  ```bash
+  ~addlogchannel Lobby
+  ~addlogchannel Trivia, Tournaments  # Add multiple channels
+  ```
+  
+  Messages from these channels will be saved to log files.
+  
+  <Note>
+  Requires Safe Scripts to be **disabled**. You'll see an error if Safe Scripts is on.
+  </Note>
+</Accordion>
+
+<Accordion title="Remove Channels from Log">
+  ```bash
+  ~removelogchannel Lobby
+  ```
+  
+  Stops logging messages from the specified channel.
+</Accordion>
+
+### Log File Format
+
+#### File Location
+
+Logs are saved in the `Channel Logs/` directory:
+
+```
+Channel Logs/
+├── Lobby 3-3-2026.txt
+├── Trivia 3-3-2026.txt
+└── Tournaments 2-3-2026.txt
+```
+
+#### File Naming
+
+```
+[Channel Name] [Day]-[Month]-[Year].txt
+```
+
+Examples:
+- `Lobby 15-6-2024.txt`
+- `Tournaments 1-1-2025.txt`
+
+#### Log Entry Format
+
+```
+(14:35:22) CrystalMoogle: Hello everyone!
+(14:35:45) PlayerTwo: Hey!
+(14:36:10) BattleMaster joined the channel
+(14:36:15) BattleMaster: What's up?
+(14:37:02) PlayerTwo left the channel
+```
+
+Each entry includes:
+- **Timestamp** - Hours:Minutes:Seconds
+- **Event** - User message or join/leave notification
+
+### What Gets Logged
+
+- **Regular chat messages**
+- **Join/leave notifications** ("User joined/left the channel")
+- **/me commands** (action messages)
+- **Rainbow text messages**
+- **HTML messages** (stripped to plain text)
+
+### What Doesn't Get Logged
+
+- **Private messages (PMs)** - Only channel messages
+- **Battle challenges** - Not chat messages
+- **Messages from ignored users** - Completely filtered out
+
+<Tip>
+Logs are appended in real-time, so you can review them while still connected to see recent chat history.
+</Tip>
+
+## Auto-Response Timing
+
+Set up time-based automatic responses for when you're regularly unavailable.
+
+### Configure Time-Based Away
+
+```bash
+# Set message
+~armessage I'm sleeping! I'll respond when I wake up.
+
+# Set to time-based mode
+~artype time
+
+# Configure hours (24-hour format)
+~artime 23:7   # Active from 11 PM to 7 AM
+```
+
+### Time Format
+
+<Accordion title="24-Hour Format">
+  Use hours from 0 to 24:
+  
+  - `0` = Midnight
+  - `12` = Noon
+  - `23` = 11 PM
+  - `24` = Midnight (next day)
+  
+  Examples:
+  ```bash
+  ~artime 0:8    # Midnight to 8 AM
+  ~artime 9:17   # 9 AM to 5 PM
+  ~artime 22:6   # 10 PM to 6 AM
+  ```
+</Accordion>
+
+<Accordion title="Overnight Ranges">
+  The script handles time ranges that span midnight:
+  
+  ```bash
+  ~artime 23:7   # 11 PM to 7 AM (next day)
+  ~artime 18:9   # 6 PM to 9 AM (next day)
+  ```
+  
+  The logic automatically detects when `start > end` and treats it as an overnight range.
+</Accordion>
+
+### How Time-Based Auto-Response Works
+
+1. **Current hour is checked** when someone PMs you
+2. **If within the time range**, auto-response is sent
+3. **Each user receives it only once** per session
+4. **No manual on/off needed** - fully automatic based on time
+
+### Time-Based vs Command-Based
+
+| Type | Activation | Use Case |
+|------|-----------|----------|
+| `time` | Automatic (schedule) | Regular sleep/work hours |
+| `command` | Manual (`~aron`/`~aroff`) | Temporary AFK |
+
+### Example Configurations
+
+<Accordion title="Sleep Schedule">
+  ```bash
+  ~armessage I'm asleep! I'll reply in the morning.
+  ~artype time
+  ~artime 23:7  # 11 PM to 7 AM
+  ```
+</Accordion>
+
+<Accordion title="Work Hours">
+  ```bash
+  ~armessage I'm at work and can't respond right now.
+  ~artype time
+  ~artime 9:17  # 9 AM to 5 PM
+  ```
+</Accordion>
+
+<Accordion title="Manual Control">
+  ```bash
+  ~armessage BRB - Getting food!
+  ~artype command
+  ~aron   # Turn on when leaving
+  # ... come back ...
+  ~aroff  # Turn off when back
+  ```
+</Accordion>
+
+## Automation Best Practices
+
+<Accordion title="Combine Features for Maximum Efficiency">
+  ```bash
+  # AFK overnight setup
+  ~idle on                  # Auto-idle on login
+  ~ignorechallenges on      # Block challenges
+  ~armessage I'm sleeping!  # Set away message
+  ~artype time
+  ~artime 23:7              # Active 11 PM - 7 AM
+  ```
+  
+  This creates a complete "overnight mode" that:
+  - Shows you as idle
+  - Blocks challenges
+  - Auto-responds to PMs during sleep hours
+</Accordion>
+
+<Accordion title="Selective Availability">
+  ```bash
+  # Online but not battling
+  ~idle off                 # Show as active
+  ~ignorechallenges on      # But block challenges
+  ~armessage Just chatting, not battling right now!
+  ~artype command
+  ~aron                     # Manual away message
+  ```
+  
+  This lets you:
+  - Appear online and active
+  - Chat with friends
+  - Block battle interruptions
+  - Explain your availability via auto-response
+</Accordion>
+
+<Accordion title="Important Channels Only">
+  ```bash
+  # Log important channels
+  ~addlogchannel Tournaments, Staff, Trades
+  
+  # Disable flashes in busy channels
+  ~flash off:Lobby
+  
+  # Keep flashes for important mentions
+  ~addstalkword tournament, trade, giveaway
+  ```
+  
+  This setup:
+  - Logs important channel history
+  - Reduces notification spam from busy channels
+  - Alerts you to keywords you care about
+</Accordion>
+
+<Tip>
+All automation settings persist across client restarts and are saved in `memory.json`.
+</Tip>
+
+## Automation Command Summary
+
+```bash
+# Auto-idle
+~idle [on/off]
+
+# Challenge blocking
+~ignorechallenges [on/off]
+
+# Channel logging
+~logchannels
+~addlogchannel [channel]
+~removelogchannel [channel]
+
+# Auto-response
+~armessage [message]
+~artype [command/time]
+~artime [start]:[end]
+~aron / ~aroff
+```

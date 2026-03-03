@@ -1,0 +1,315 @@
+---
+title: Social Commands
+description: Manage friends, ignore lists, and auto-responses
+---
+
+## Overview
+
+Social commands help you manage your interactions with other users, including maintaining friends lists, ignoring users, and setting up automatic responses.
+
+## Friends List
+
+### View Friends
+
+Display your friends list with online/offline status:
+
+```
+~friends
+```
+
+Friends who are online will be shown in green with a clickable link to PM them. Offline friends appear in red.
+
+### Add Friends
+
+Add one or more friends to your list:
+
+```
+~addfriend username
+~addfriend user1,user2,user3
+```
+
+<ParamField path="username" type="string" required>
+  Username(s) to add. Separate multiple names with commas.
+</ParamField>
+
+**Examples:**
+```
+~addfriend Crystal
+~addfriend Alice, Bob, Charlie
+~addfriend Alice,Bob,Charlie
+```
+
+<Note>
+  Spaces around commas are optional and will be handled automatically.
+</Note>
+
+### Remove Friends
+
+Remove a friend from your list:
+
+```
+~removefriend username
+```
+
+<ParamField path="username" type="string" required>
+  Username to remove from your friends list
+</ParamField>
+
+**Example:**
+```
+~removefriend Crystal
+```
+
+### Friend Login Notifications
+
+Get notified when friends log in:
+
+```
+~friendflash on
+~friendflash off
+```
+
+<ParamField path="state" type="string" required>
+  Set to `on` or `off`
+</ParamField>
+
+When enabled, you'll receive a notification (with ping/flash) whenever a friend logs in.
+
+## Ignore List
+
+The ignore list automatically ignores specified users, hiding their messages across all channels.
+
+### View Ignore List
+
+```
+~ignorelist
+```
+
+Displays all users currently on your ignore list.
+
+### Add to Ignore List
+
+Add one or more users to ignore:
+
+```
+~addignore username
+~addignore user1,user2,user3
+```
+
+<ParamField path="username" type="string" required>
+  Username(s) to ignore. Separate multiple names with commas.
+</ParamField>
+
+**Examples:**
+```
+~addignore Spammer
+~addignore User1, User2, User3
+```
+
+<Note>
+  If the user is currently online, they will be ignored immediately. Otherwise, they'll be auto-ignored when they log in.
+</Note>
+
+### Remove from Ignore List
+
+Remove a user from your ignore list:
+
+```
+~removeignore username
+```
+
+<ParamField path="username" type="string" required>
+  Username to un-ignore
+</ParamField>
+
+**Example:**
+```
+~removeignore Spammer
+```
+
+If the user is currently online, they'll be un-ignored immediately.
+
+## Auto-Response System
+
+Set up automatic responses to PMs when you're away or busy.
+
+### Set Auto-Response Message
+
+Define the message sent automatically:
+
+```
+~armessage I am currently unavailable!
+```
+
+<ParamField path="message" type="string" required>
+  The message to send automatically. Can include spaces and punctuation.
+</ParamField>
+
+**Examples:**
+```
+~armessage I'm away from keyboard
+~armessage Busy battling, will respond later!
+~armessage AFK - Back in 30 minutes
+```
+
+To view your current message without changing it:
+
+```
+~armessage
+```
+
+### Set Auto-Response Type
+
+Choose how auto-response is activated:
+
+```
+~artype command
+~artype time
+```
+
+<ParamField path="type" type="string" required>
+  Either `command` or `time`
+</ParamField>
+
+**Type options:**
+
+<AccordionGroup>
+  <Accordion title="command - Manual control">
+    Auto-response is controlled by `~aron` and `~aroff` commands.
+    
+    Use this when you want to manually enable/disable auto-response.
+  </Accordion>
+  
+  <Accordion title="time - Automatic schedule">
+    Auto-response activates automatically during specified hours.
+    
+    Use this to set up automatic away times (e.g., sleeping hours, work hours).
+  </Accordion>
+</AccordionGroup>
+
+### Command-Based Auto-Response
+
+When `~artype command` is active, use these commands:
+
+#### Enable Auto-Response
+
+```
+~aron
+```
+
+Activates auto-response. You'll automatically reply to PMs with your message.
+
+#### Disable Auto-Response
+
+```
+~aroff
+```
+
+Deactivates auto-response.
+
+<Note>
+  Each user only receives your auto-response once per session to avoid spam.
+</Note>
+
+### Time-Based Auto-Response
+
+Set auto-response to activate during specific hours:
+
+```
+~artime 23:7
+```
+
+<ParamField path="starthour" type="number" required>
+  Hour to start auto-response (0-24)
+</ParamField>
+
+<ParamField path="endhour" type="number" required>
+  Hour to end auto-response (0-24)
+</ParamField>
+
+**Examples:**
+```
+~artime 23:7      # Auto-respond from 11 PM to 7 AM
+~artime 9:17      # Auto-respond from 9 AM to 5 PM
+~artime 0:8       # Auto-respond from midnight to 8 AM
+```
+
+<Warning>
+  Hours are in 24-hour format (0-23). Both parameters must be numbers between 0 and 24.
+</Warning>
+
+The auto-response will activate between the start and end hours. If start > end (e.g., 23:7), it spans midnight.
+
+## Usage Examples
+
+### Setting Up a Friends List
+
+```
+# Add multiple friends at once
+~addfriend Alice,Bob,Charlie,Dave
+
+# Enable login notifications
+~friendflash on
+
+# Check who's online
+~friends
+```
+
+### Ignoring Troublesome Users
+
+```
+# Add users to ignore list
+~addignore Spammer1,Spammer2
+
+# Verify the ignore list
+~ignorelist
+
+# Later, remove someone
+~removeignore Spammer1
+```
+
+### Setting Up Auto-Response for Sleep
+
+```
+# Set your away message
+~armessage I'm sleeping, will respond in the morning!
+
+# Use time-based activation
+~artype time
+
+# Set hours (11 PM to 8 AM)
+~artime 23:8
+```
+
+### Manual Auto-Response Control
+
+```
+# Set your message
+~armessage Busy in a tournament, will reply later
+
+# Use command-based activation
+~artype command
+
+# Turn on when busy
+~aron
+
+# Turn off when available
+~aroff
+```
+
+## Quick Reference
+
+| Command | Purpose | Example |
+|---------|---------|----------|
+| `~friends` | View friends list | `~friends` |
+| `~addfriend` | Add friend(s) | `~addfriend Alice,Bob` |
+| `~removefriend` | Remove friend | `~removefriend Alice` |
+| `~friendflash on/off` | Toggle login notifications | `~friendflash on` |
+| `~ignorelist` | View ignore list | `~ignorelist` |
+| `~addignore` | Add to ignore list | `~addignore Spammer` |
+| `~removeignore` | Remove from ignore | `~removeignore Spammer` |
+| `~armessage` | Set auto-response message | `~armessage I'm away` |
+| `~artype` | Set AR activation type | `~artype command` |
+| `~aron` | Enable auto-response | `~aron` |
+| `~aroff` | Disable auto-response | `~aroff` |
+| `~artime` | Set time-based AR | `~artime 23:7` |

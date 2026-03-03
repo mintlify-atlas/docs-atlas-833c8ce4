@@ -1,0 +1,461 @@
+---
+title: Utility Commands
+description: Navigation, messaging, logging, and helpful tools
+---
+
+## Overview
+
+Utility commands provide helpful tools for navigation, messaging, logging, and accessing Pokémon information.
+
+## Navigation
+
+### Switch Channels
+
+Quickly navigate to a channel or join if not already in it:
+
+```
+~goto channel
+```
+
+<ParamField path="channel" type="string" required>
+  The name of the channel to switch to (case-insensitive)
+</ParamField>
+
+**Examples:**
+```
+~goto lobby
+~goto Tournaments
+~goto Battle
+```
+
+The command will:
+- Switch to the channel if you're already in it
+- Join the channel if you haven't joined it yet
+- Show an error if the channel doesn't exist
+
+### Reconnect to Server
+
+Reconnect to the server without restarting the client:
+
+```
+~reconnect
+```
+
+Useful when:
+- Experiencing connection issues
+- Server has been updated
+- You want to refresh your connection
+
+## Messaging
+
+### Start Private Message
+
+Open a PM window with a user:
+
+```
+~pm username
+```
+
+<ParamField path="username" type="string" required>
+  The name of the user to PM
+</ParamField>
+
+**Example:**
+```
+~pm Crystal
+~pm JohnDoe
+```
+
+<Note>
+  This command won't work if you try to PM yourself.
+</Note>
+
+### Change Your Name
+
+Change your username without reconnecting:
+
+```
+~changename newname
+```
+
+<ParamField path="newname" type="string" required>
+  Your desired new username
+</ParamField>
+
+**Name requirements:**
+- Maximum 20 characters
+- Cannot start with `+`
+- Cannot contain: `%`, `*`, `<`, `:`, `(`, `)`, `;`, newlines
+- Cannot have consecutive spaces or punctuation
+- Must start with a letter, number, or punctuation
+
+**Examples:**
+```
+~changename NewName
+~changename Cool-Player
+~changename Player_123
+```
+
+<Warning>
+  Requires Pokémon Online version 2.0.06 or higher. If you're on an older version, you'll receive an error message.
+</Warning>
+
+## Stalkwords
+
+Stalkwords are keywords that trigger highlights (similar to your name being mentioned).
+
+### View Stalkwords
+
+Display your current stalkwords:
+
+```
+~stalkwords
+```
+
+### Add Stalkwords
+
+Add one or more stalkwords:
+
+```
+~addstalkword word
+~addstalkword word1,word2,word3
+```
+
+<ParamField path="words" type="string" required>
+  Word(s) to highlight. Separate multiple words with commas.
+</ParamField>
+
+**Examples:**
+```
+~addstalkword tournament
+~addstalkword giveaway,event,battle
+~addstalkword OU, Uber, LC
+```
+
+<Note>
+  Stalkwords are case-insensitive. Spaces around commas are automatically handled.
+</Note>
+
+### Remove Stalkwords
+
+Remove a stalkword from your list:
+
+```
+~removestalkword word
+```
+
+<ParamField path="word" type="string" required>
+  The stalkword to remove
+</ParamField>
+
+**Example:**
+```
+~removestalkword tournament
+```
+
+## Flash Settings
+
+Control when you receive flash notifications:
+
+### Global Flash Toggle
+
+```
+~flash on
+~flash off
+```
+
+<ParamField path="state" type="string" required>
+  Set to `on` or `off`
+</ParamField>
+
+When enabled, you'll receive flash notifications when:
+- Your name is mentioned
+- A stalkword is mentioned
+- A friend logs in (if friend flash is enabled)
+
+### Channel-Specific Flash Settings
+
+Disable flashes for specific channels:
+
+```
+~flash off:channel
+```
+
+<ParamField path="channel" type="string" required>
+  Channel name to disable flashes in
+</ParamField>
+
+**Examples:**
+```
+~flash off:Lobby
+~flash off:Mafia,Trivia
+```
+
+To re-enable flashes in a channel:
+
+```
+~flash on:channel
+```
+
+## Auto-Idle
+
+Automatically set your status to away/idle:
+
+```
+~idle on
+~idle off
+```
+
+<ParamField path="state" type="string">
+  Set to `on` or `off`. If omitted, toggles the current state.
+</ParamField>
+
+When enabled, you'll automatically be marked as idle/away.
+
+## Ignore Challenges
+
+Ignore all battle challenges without going idle:
+
+```
+~ignorechallenges on
+~ignorechallenges off
+```
+
+<ParamField path="state" type="string">
+  Set to `on` or `off`. If omitted, toggles the current state.
+</ParamField>
+
+Useful when:
+- You're chatting but not battling
+- You want to avoid interruptions
+- You're busy with other tasks
+
+## YouTube Links
+
+Automatically convert YouTube links to video titles:
+
+```
+~ytlinks on
+~ytlinks off
+```
+
+<ParamField path="state" type="string" required>
+  Set to `on` or `off`
+</ParamField>
+
+When enabled:
+- YouTube links are converted to their video titles
+- Shows a YouTube icon next to the title
+- Title is clickable and links to the video
+
+<Warning>
+  Enabling this feature may cause lag, as it fetches video information from the web.
+</Warning>
+
+## Channel Logging
+
+Automatically save channel messages to text files.
+
+### View Log Channels
+
+Display which channels are being logged:
+
+```
+~logchannels
+```
+
+### Add Log Channel
+
+Start logging messages from one or more channels:
+
+```
+~addlogchannel channel
+~addlogchannel channel1,channel2,channel3
+```
+
+<ParamField path="channels" type="string" required>
+  Channel name(s) to log. Separate multiple channels with commas.
+</ParamField>
+
+**Examples:**
+```
+~addlogchannel Lobby
+~addlogchannel Tournaments,Events
+```
+
+Logs are saved to:
+```
+Channel Logs/<Channel Name> <Date>.txt
+```
+
+Format: `(HH:MM:SS) message`
+
+<Note>
+  Requires Safe Scripts to be disabled. The "Channel Logs" folder is created automatically.
+</Note>
+
+### Remove Log Channel
+
+Stop logging a channel:
+
+```
+~removelogchannel channel
+```
+
+<ParamField path="channel" type="string" required>
+  Channel name to stop logging
+</ParamField>
+
+**Example:**
+```
+~removelogchannel Lobby
+```
+
+## Pokémon Tools
+
+### Pokédex
+
+View detailed information about a Pokémon:
+
+```
+~pokedex pokemon
+~pokedex pokemon:level
+~pokedex pokemon:level:gen
+```
+
+<ParamField path="pokemon" type="string" required>
+  Pokémon name or number
+</ParamField>
+
+<ParamField path="level" type="number">
+  Level for stat calculations (1-100). Default: 100
+</ParamField>
+
+<ParamField path="gen" type="number">
+  Generation (1-6). Default: 6
+</ParamField>
+
+**Examples:**
+```
+~pokedex Pikachu
+~pokedex 25
+~pokedex Charizard:50
+~pokedex Mewtwo:100:1
+~pokedex Blaziken:75:3
+```
+
+Displays:
+- Pokémon number and name
+- Sprites (normal and shiny)
+- Type(s)
+- Abilities (gen 3+)
+- Base stats
+- Stat ranges (min/max) at specified level
+- Weight and Low Kick/Grass Knot damage
+
+<Note>
+  Requires Pokémon Online version 2.0.08 or higher.
+</Note>
+
+### Damage Calculator
+
+Calculate damage for a move:
+
+```
+~damagecalc atk:power:modifier:def:hp
+```
+
+<ParamField path="atk" type="number" required>
+  Attacking Pokémon's Attack or Special Attack stat (not base stat)
+</ParamField>
+
+<ParamField path="power" type="number" required>
+  Move's base power
+</ParamField>
+
+<ParamField path="modifier" type="number" required>
+  Damage modifier (1 for none, 1.3 for Life Orb, 1.5 for STAB, etc.)
+</ParamField>
+
+<ParamField path="def" type="number" required>
+  Defending Pokémon's Defense or Special Defense stat (not base stat)
+</ParamField>
+
+<ParamField path="hp" type="number" required>
+  Defending Pokémon's HP stat (not base stat)
+</ParamField>
+
+**Examples:**
+```
+# 100 Atk, 100 BP move, Life Orb, against 100 Def, 100 HP
+~damagecalc 100:100:1.3:100:100
+
+# 150 SpA, 90 BP move, STAB, against 80 SpD, 200 HP
+~damagecalc 150:90:1.5:80:200
+
+# 200 Atk, 120 BP move, no modifiers, against 120 Def, 150 HP
+~damagecalc 200:120:1:120:150
+```
+
+<Accordion title="Common damage modifiers">
+  - **1.0** - No modifier
+  - **1.3** - Life Orb
+  - **1.5** - STAB, Choice Band/Specs
+  - **2.0** - Super effective
+  - **0.5** - Not very effective
+  - **1.95** - Life Orb + STAB (1.3 × 1.5)
+  - **3.0** - Choice Band/Specs + STAB + Super effective (1.5 × 1.5 × 2)
+</Accordion>
+
+The calculation uses the formula:
+```
+Damage = (84 × Atk × Power × Modifier) / (Def × HP)
+```
+
+## Quick Reference
+
+| Command | Purpose | Example |
+|---------|---------|----------|
+| `~goto` | Switch/join channel | `~goto Lobby` |
+| `~reconnect` | Reconnect to server | `~reconnect` |
+| `~pm` | Start PM with user | `~pm Crystal` |
+| `~changename` | Change username | `~changename NewName` |
+| `~stalkwords` | View stalkwords | `~stalkwords` |
+| `~addstalkword` | Add stalkword(s) | `~addstalkword giveaway` |
+| `~removestalkword` | Remove stalkword | `~removestalkword event` |
+| `~flash` | Toggle flash notifications | `~flash off:Lobby` |
+| `~idle` | Toggle auto-idle | `~idle on` |
+| `~ignorechallenges` | Ignore battle challenges | `~ignorechallenges on` |
+| `~ytlinks` | Convert YouTube links | `~ytlinks on` |
+| `~logchannels` | View logged channels | `~logchannels` |
+| `~addlogchannel` | Start logging channel | `~addlogchannel Lobby` |
+| `~removelogchannel` | Stop logging channel | `~removelogchannel Lobby` |
+| `~pokedex` | View Pokémon info | `~pokedex Pikachu:50` |
+| `~damagecalc` | Calculate damage | `~damagecalc 100:100:1.3:100:100` |
+
+## Usage Tips
+
+<AccordionGroup>
+  <Accordion title="Stalkwords vs. Friend Flash">
+    **Stalkwords** trigger when specific words are mentioned in any message.
+    
+    **Friend Flash** triggers when a friend logs into the server.
+    
+    Both can be active simultaneously for comprehensive notifications.
+  </Accordion>
+  
+  <Accordion title="Channel logging best practices">
+    - Only log channels you actively want to review later
+    - Logs can become large over time
+    - Each channel creates a new file per day
+    - Log files are stored in `Channel Logs/` folder
+    - Format: `(timestamp) message`
+  </Accordion>
+  
+  <Accordion title="Using damage calculator effectively">
+    - Use actual stats, not base stats
+    - Stack modifiers by multiplying (Life Orb 1.3 × STAB 1.5 = 1.95)
+    - Remember to account for type effectiveness
+    - Result is approximate damage dealt
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,297 @@
+---
+title: Main Script
+description: Comprehensive client-side script collection for Pokémon Online
+---
+
+## Overview
+
+The main script (`script.js`) is a comprehensive client-side scripting solution for Pokémon Online that combines multiple features into a single, powerful package. This is the recommended script for most users, as it includes all features from the individual legacy scripts plus additional functionality.
+
+<Note>
+Requires **PO Version 2.0.10 or higher** to run correctly. Safe Scripts must be disabled for full functionality.
+</Note>
+
+## What's Included
+
+The main script integrates all of the following features:
+
+- **Auto-Idling** - Automatically set your status to idle on login
+- **Enriched Text** - Format text with bold, italics, and underline using special characters
+- **Greentext** - Quote text with ">" at the start for colored formatting
+- **Stalk Words** - Get notified when specific words are mentioned in chat
+- **Friends List** - Track your friends and their online status
+- **Auto-Ignore** - Automatically ignore specified users
+- **Channel Logging** - Log channel messages to files
+- **Auto-Response** - Set automatic PM responses when away
+- **Custom Formatting** - Customize fonts, colors, and styles
+- **Auth Symbols** - Customize authority symbols and styles
+- **Flash Notifications** - Control when you receive flash notifications
+- **YouTube Links** - Convert YouTube links to video titles
+- **Pokedex** - Look up Pokémon information in-client
+- **Plugin System** - Extend functionality with custom plugins
+
+## File Structure
+
+```
+ClientScripts/
+├── script.js           # Main script file
+└── memory.json         # Settings storage
+```
+
+<Note>
+The script folder name can be customized by changing the `scriptsFolder` variable (line 12).
+</Note>
+
+## Installation
+
+1. Open Pokémon Online client
+2. Navigate to the Client Scripts window
+3. Paste the contents of `script.js`
+4. Type `~commandslist` to get started
+
+## Memory Storage
+
+Settings are automatically saved to `memory.json` in your client scripts directory. This file stores:
+
+- Feature toggles (etext, autoidle, greentext, etc.)
+- Customization settings (colors, fonts, styles)
+- Lists (stalkwords, friends, ignore list)
+- Command symbol preference
+- Auto-response configuration
+
+### Default Settings
+
+```javascript
+{
+  "etext": false,
+  "autoidle": false,
+  "nochallenge": false,
+  "tgreentext": false,
+  "flash": true,
+  "autoresponse": false,
+  "friendsflash": false,
+  "checkversion": false,
+  "youtube": false,
+  "clientbotname": "+ClientBot",
+  "clientbotcolour": "#3DAA68",
+  "commandsymbol": "~",
+  "stalkwords": [],
+  "friends": [],
+  "ignore": []
+}
+```
+
+## Configuration Options
+
+### Script Variables
+
+At the top of the script (lines 11-12), you can configure:
+
+```javascript
+var script_url = "https://raw.githubusercontent.com/CrystalMoogle/PO-User-Scripts/master/";
+var scriptsFolder = "ClientScripts"; // Set to undefined for no folder
+```
+
+### Command Symbol
+
+The default command symbol is `~`, but can be changed:
+
+```
+~commandsymbol !
+```
+
+If you forget your command symbol, type `reset symbol` (no quotes) to revert to `~`.
+
+## Core Commands
+
+### General Commands
+- `~commandslist` - Display all available commands
+- `~formatcommands` - Show formatting commands
+- `~scriptcommands` - Show script-related commands
+- `~socialcommands` - Show social commands
+- `~fontcommands` - Show font customization commands
+
+### Feature Toggles
+- `~idle on/off` - Toggle auto-idling
+- `~etext on/off` - Toggle enriched text formatting
+- `~greentext on/off` - Toggle greentext formatting
+- `~flash on/off[:channel]` - Toggle flash notifications
+- `~ignorechallenges on/off` - Ignore all battle challenges
+- `~ytlinks on/off` - Convert YouTube links to titles
+
+### Social Features
+- `~addfriend [name]` - Add a friend
+- `~removefriend [name]` - Remove a friend
+- `~friends` - View friends and online status
+- `~addignore [user]` - Add user to ignore list
+- `~removeignore [user]` - Remove user from ignore list
+- `~addstalkword [word]` - Add a stalk word
+- `~removestalkword [word]` - Remove a stalk word
+
+### Customization
+- `~changebotname [name]` - Change ClientBot's name
+- `~changebotcolour [color]` - Change ClientBot's color
+- `~changebotstyle [html]` - Change ClientBot's style
+- `~greentextcolour [color]` - Change greentext color
+- `~highlight [color]` - Change highlight color for notifications
+- `~font [type]:[modifier]` - Customize font settings
+
+### Utilities
+- `~goto [channel]` - Join/switch to a channel
+- `~pm [name]` - Start a PM with a user
+- `~reconnect` - Reconnect to the server
+- `~pokedex [pokemon][:level][:gen]` - Look up Pokémon data
+- `~damagecalc [atk]:[power]:[mod]:[def]:[hp]` - Calculate damage
+
+## Architecture
+
+The script is organized into several key components:
+
+### Utilities Object
+
+Handles settings management and helper functions:
+
+```javascript
+Utilities = ({
+    loadSettings: function loadSettings(json, defaultUsed, silent) {
+        // Loads settings from memory.json
+        cleanFile('memory.json');
+        var settings = JSON.parse(sys.getFileContent('memory.json'));
+        // ... apply settings to variables
+    },
+    
+    saveSettings: function saveSettings() {
+        // Saves current settings to memory.json
+        var settings = {};
+        settings.etext = etext;
+        settings.autoidle = autoidle;
+        // ... package all settings
+        sys.writeToFile('memory.json', JSON.stringify(settings));
+    }
+});
+```
+
+### Commands Object
+
+Handles all command processing:
+
+```javascript
+Commands = ({
+    commandHandler: function commandHandler(command, commandData, channel) {
+        if (command === "commandlist" || command === "commandslist") {
+            // Display command list
+        }
+        if (command === "idle") {
+            // Toggle auto-idle
+            autoidle = !autoidle;
+            client.goAway(autoidle);
+        }
+        // ... more command handlers
+    }
+});
+```
+
+### Event Hooks
+
+The script hooks into various PO client events:
+
+- `clientStartUp` - Initialize on client start (line 1299)
+- `beforeSendMessage` - Process commands before sending (line 1324)
+- `beforeChannelMessage` - Format incoming messages (line 1434)
+- `afterChannelMessage` - Process messages after display (line 1633)
+- `stepEvent` - Execute periodic tasks (line 1717)
+
+### Message Formatting
+
+Enriched text processing (lines 1434-1632):
+
+```javascript
+beforeChannelMessage: function (message, channel, html) {
+    // Parse message format: "Username: message"
+    var pos = message.indexOf(': ');
+    var username = message.substring(0, pos);
+    var content = message.substr(pos + 2);
+    
+    // Apply enriched text (*bold*, /italics/, _underline_)
+    // Apply greentext (>quoted text)
+    // Highlight stalk words and mentions
+    // Format with custom colors and styles
+}
+```
+
+## Update Management
+
+### Check for Updates
+
+```
+~checkversion
+~updatealert on/off
+```
+
+### Update Script
+
+```
+~updatescripts
+```
+
+This fetches the latest version from the GitHub repository.
+
+### View Changelog
+
+```
+~changelog [version]
+~versions
+```
+
+## Advanced Features
+
+### Plugin System
+
+The script supports custom plugins that can extend functionality:
+
+```javascript
+// Add plugin from URL
+~addplugin [url]
+
+// Update existing plugin
+~updateplugin [filename]
+```
+
+Plugins can hook into the main script's event system and add custom commands.
+
+### Auto-Response
+
+Set automatic PM responses:
+
+```
+~armessage [message]        # Set the auto-response message
+~artype command/time        # Set activation method
+~aron / ~aroff              # Toggle (when using command mode)
+~artime [start]:[end]       # Set time range (when using time mode)
+```
+
+### Channel Logging
+
+<Note>
+Channel logging requires Safe Scripts to be disabled.
+</Note>
+
+```
+~addlogchannel [channel]    # Start logging a channel
+~removelogchannel [channel] # Stop logging a channel
+~logchannels                # View logged channels
+```
+
+Logs are saved to `Channel Logs/` directory.
+
+## Version Information
+
+Current version: **2.0.11**
+
+Latest changes:
+- Fixed YouTube script due to API changes
+- Stopped failed commands from showing to other users
+- Allow bots to flash (for games like Mafia)
+- Support for Gen 6 Pokémon in Pokedex
+
+See the [changelog.json](https://github.com/CrystalMoogle/PO-User-Scripts/blob/master/changelog.json) for full version history.

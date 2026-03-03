@@ -1,0 +1,286 @@
+---
+title: Plugin System
+description: Learn how to extend PO User Scripts with custom plugins
+---
+
+The PO User Scripts includes a powerful plugin system that allows you to extend functionality without modifying the core script.
+
+## How Plugins Work
+
+Plugins are separate JavaScript files loaded dynamically at runtime. The script uses a custom `require()` function to load plugins from the `ClientScripts` folder (or your configured scripts folder).
+
+### Plugin Loading Mechanism
+
+When the script initializes, it:
+
+1. Checks the `userplugins` array in your `memory.json` file
+2. Adds any user-defined plugins to the `pluginFiles` array
+3. Downloads missing plugin files from the repository
+4. Loads each plugin using the custom `require()` function
+5. Stores loaded plugins in the `Plugins` array
+
+```javascript
+function loadPlugins() {
+    var plugins = [];
+    for (var i = 0; i < pluginFiles.length; ++i) {
+        var plugin = require(pluginFiles[i]);
+        plugin.source = pluginFiles[i];
+        plugins.push(plugin);
+    }
+    Plugins = plugins;
+}
+```
+
+## The userplugins Array
+
+The `userplugins` array in `memory.json` stores the list of your installed plugins. This array is automatically managed by the `~addplugin` and plugin update commands.
+
+**Default value:**
+```json
+"userplugins": []
+```
+
+## Adding Plugins
+
+### Using ~addplugin Command
+
+Add a new plugin from the official repository or a custom URL:
+
+```
+~addplugin pluginname.js
+```
+
+For custom URLs:
+```
+~addplugin https://example.com/custom-plugin.js
+```
+
+**What happens:**
+- The script downloads the plugin file
+- Saves it to your `ClientScripts` folder
+- Adds the filename to `userplugins` array
+- Loads the plugin immediately
+- Saves your settings
+
+<Warning>
+Make sure the plugin comes from a trusted source. Plugins have full access to the PO client API and can execute arbitrary code.
+</Warning>
+
+## Updating Plugins
+
+### Using ~updateplugin Command
+
+Update an existing plugin to the latest version:
+
+```
+~updateplugin pluginname.js
+```
+
+This command:
+- Re-downloads the plugin from its original source
+- Overwrites the existing file
+- Reloads all plugins
+- Displays a success message
+
+<Note>
+The plugin must already be in your `pluginFiles` array. If it's not recognized, you'll see: "This is not a valid script plugin"
+</Note>
+
+## Plugin Structure
+
+Plugins must export an object with specific event handler functions. The script calls these handlers when events occur.
+
+### Basic Plugin Template
+
+```javascript
+// myPlugin.js
+module.exports = {
+    // Plugin metadata
+    "help-string": "myplugin: Does something cool",
+    
+    // Event handlers
+    beforeChannelMessage: function(message, channel, html) {
+        // Process channel messages
+        // Return true to stop event propagation
+        return false;
+    },
+    
+    beforeSendMessage: function(message, channel) {
+        // Process outgoing messages
+        return false;
+    },
+    
+    commandHandler: function(command, commandData, channel) {
+        if (command === "myplugin") {
+            sendBotMessage("Hello from my plugin!");
+            return true; // Stop event
+        }
+        return false;
+    },
+    
+    formatMessage: function(message, channel) {
+        // Custom message formatting
+        return false;
+    }
+};
+```
+
+### Available Event Handlers
+
+Plugins can implement these event handlers:
+
+| Handler | Parameters | Description |
+|---------|-----------|-------------|
+| `beforeChannelMessage` | `message, channel, html` | Called before displaying a channel message |
+| `beforeSendMessage` | `message, channel` | Called before sending your message |
+| `commandHandler` | `command, commandData, channel` | Called when a command is issued |
+| `formatMessage` | `message, channel` | Called to format messages |
+| `help-string` | N/A (property) | String or array of help text for ~commandslist |
+
+### Plugin Event Flow
+
+```javascript
+function callPlugins(event) {
+    var ret = false;
+    var args = Array.prototype.slice.call(arguments, 1);
+    for (var i = 0; i < Plugins.length; ++i) {
+        if (Plugins[i].hasOwnProperty(event)) {
+            try {
+                if (Plugins[i][event].apply(Plugins[i], args)) {
+                    ret = true;
+                    break; // Stop on first true return
+                }
+            }
+            catch (e) {
+                sendBotMessage('Plugins-error on {0}: {1}'.format(
+                    Plugins[i].source, e
+                ));
+            }
+        }
+    }
+    return ret;
+}
+```
+
+**Return values:**
+- Return `true` to stop event propagation (prevents other plugins and default behavior)
+- Return `false` to allow the event to continue
+
+## Plugin Integration Points
+
+The main script integrates plugins at these points:
+
+### Command Help
+
+Plugins can add commands to `~commandslist`:
+
+```javascript
+module.exports = {
+    "help-string": "mycommand: Description of what it does"
+};
+```
+
+Or multiple commands:
+```javascript
+module.exports = {
+    "help-string": [
+        "command1: Description",
+        "command2: Another description"
+    ]
+};
+```
+
+### Message Formatting
+
+Called in `script.js:1606`:
+```javascript
+if (callPlugins("formatMessage", message, channel)) {
+    return;
+}
+```
+
+### Channel Messages
+
+Called in `script.js:1918`:
+```javascript
+callPlugins("beforeChannelMessage", message, channel, html);
+```
+
+### Outgoing Messages
+
+Called in `script.js:1972`:
+```javascript
+callPlugins("beforeSendMessage", message, channel);
+```
+
+### Command Handling
+
+Called in `script.js:1996`:
+```javascript
+if (callPlugins("commandHandler", command, commandData, channel)) {
+    sys.stopEvent();
+}
+```
+
+## Available Globals
+
+Plugins have access to these global functions and objects:
+
+- `sendBotMessage(message, channel)` - Send a message with ClientBot formatting
+- `sendMessage(message, channel)` - Send a plain message
+- `sendHtmlMessage(message, channel)` - Send an HTML message
+- `client` - PO client API object
+- `sys` - PO system API object
+- `Utilities` - Utility functions (HTML escaping, etc.)
+- All configuration variables (`commandsymbol`, `flash`, etc.)
+
+## Error Handling
+
+If a plugin throws an error, the script catches it and displays:
+
+```
++ClientBot: Plugins-error on pluginname.js: Error message
+```
+
+Errors in one plugin don't prevent other plugins from running.
+
+## Example: Custom Command Plugin
+
+```javascript
+// quote.js - Adds a ~quote command
+module.exports = {
+    "help-string": "quote: Display a random quote",
+    
+    commandHandler: function(command, commandData, channel) {
+        if (command === "quote") {
+            var quotes = [
+                "The only winning move is not to play.",
+                "Stay dangerous.",
+                "Gotta catch 'em all!"
+            ];
+            var quote = quotes[Math.floor(Math.random() * quotes.length)];
+            sendBotMessage(quote);
+            return true;
+        }
+        return false;
+    }
+};
+```
+
+Add it with:
+```
+~addplugin https://yoursite.com/quote.js
+```
+
+## Best Practices
+
+1. **Always return a boolean** from event handlers
+2. **Use try-catch** for error-prone operations
+3. **Check parameters** before using them (they may be undefined)
+4. **Provide help strings** so users know about your commands
+5. **Use `sys.stopEvent()`** carefully - it prevents the default action
+6. **Test thoroughly** before distributing plugins
+
+<Warning>
+Plugins are loaded with full privileges. Never install plugins from untrusted sources. Always review the code before adding a plugin.
+</Warning>

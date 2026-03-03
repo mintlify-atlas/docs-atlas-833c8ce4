@@ -1,0 +1,473 @@
+---
+title: Auction Script
+description: Run live auction events in Pokémon Online with bidding, nominations, and player management
+---
+
+## Overview
+
+The Auction Script (`AuctionScript.js`) is a specialized client-side script for running auction events in Pokémon Online. It provides a complete auction system with player management, bidding mechanics, item nominations, and automated round management.
+
+<Note>
+Originally created by **Shadowfist**. This script is designed to be run in a dedicated "Auction House" channel.
+</Note>
+
+## Purpose
+
+This script allows you to:
+
+- Host auction events with multiple players
+- Manage player gold coins and inventory
+- Run turn-based or free-for-all auction rounds
+- Track bids and automatically award items to winners
+- Load auction items from external files
+- Handle player aliases for multiple accounts
+
+## Installation and Setup
+
+### 1. Basic Installation
+
+1. Paste the script into the PO Client Scripts window
+2. Initialize the auction system with `~init`
+3. Join or create a channel named "Auction House"
+
+### 2. Starting an Auction
+
+```
+~init                    # Initialize/reset the auction system
+~start                   # Begin signup phase
+~add [player]            # Add players to the auction
+~loaditems [filename]    # Load items from a file
+~start                   # Start the first round
+```
+
+<Note>
+Safe Scripts must be **disabled** to load items from files using `~loaditems`.
+</Note>
+
+## Commands Reference
+
+### Setup Commands
+
+#### `~init`
+Reset all auction variables and prepare a new auction.
+
+```
+~init
+```
+
+This resets:
+- All players and their gold
+- Current bids
+- Auction items
+- Round state
+
+#### `~add [name]`
+Add a player to the auction.
+
+```
+~add CrystalMoogle
+~add PlayerName
+```
+
+Players start with **175,000 gold coins** by default (configurable in code at line 118).
+
+#### `~remove [name]`
+Remove a player from the auction.
+
+```
+~remove PlayerName
+```
+
+<Note>
+Players can only be added or removed when the auction is in "standby" mode (not during active rounds).
+</Note>
+
+#### `~alias [player]:[alias]`
+Add an alias to a player account.
+
+```
+~alias CrystalMoogle:AltAccount
+```
+
+Useful when players participate from multiple accounts.
+
+### Money Management
+
+#### `~addmoney [name]:[amount]`
+Add gold coins to a player's balance.
+
+```
+~addmoney CrystalMoogle:5000
+```
+
+#### `~takemoney [name]:[amount]`
+Remove gold coins from a player's balance.
+
+```
+~takemoney PlayerName:10000
+```
+
+These commands are useful for:
+- Correcting mistakes
+- Adjusting starting balances
+- Penalizing rule violations
+
+### Auction Control
+
+#### `~start`
+Starts the auction or begins a new round.
+
+**First use:** Initializes the auction and enters standby mode
+```
+~start
+# Output: "An auction is now ready to start!"
+```
+
+**Second use:** Begins the first/next round
+```
+~start
+# Starts bidding on the next item
+```
+
+#### `~end`
+End the current auction immediately.
+
+```
+~end
+```
+
+#### `~loaditems [filename]`
+Load auction items from a text file.
+
+```
+~loaditems auction_items.txt
+```
+
+The file should contain one item per line:
+```
+Shiny Charizard
+Master Ball
+Rare Candy x10
+Legendary Pokémon Egg
+```
+
+<Note>
+Requires Safe Scripts to be **disabled** to access the file system.
+</Note>
+
+### Information Commands
+
+#### `~data`
+Display all player information including:
+- Current gold coins
+- Items won
+
+```
+~data
+# Output: "PlayerName : (125000) - Shiny Charizard, Master Ball"
+```
+
+#### `~help` or `~commands`
+Display the full command list.
+
+#### `~test`
+Send a test message to verify the script is working.
+
+```
+~test
+# Output: "This is a script test"
+```
+
+## Running an Auction
+
+### Complete Workflow
+
+1. **Initialize the system**
+   ```
+   ~init
+   ```
+
+2. **Start signup phase**
+   ```
+   ~start
+   ```
+
+3. **Add all participating players**
+   ```
+   ~add Player1
+   ~add Player2
+   ~add Player3
+   ```
+
+4. **Adjust starting money if needed**
+   ```
+   ~addmoney Player1:25000
+   ~takemoney Player2:10000
+   ```
+
+5. **Load auction items**
+   ```
+   ~loaditems pokemon_auction.txt
+   ```
+
+6. **Begin the first round**
+   ```
+   ~start
+   ```
+
+7. **Players bid in chat** (automatic detection)
+   ```
+   bid 15000
+   bid 20000
+   bid 25000
+   ```
+
+8. **Round ends automatically** after 30 seconds without new bids
+
+9. **Next round begins** (in turn-based mode, automatically continues)
+
+### Bidding Mechanics
+
+Players bid by typing in the Auction House channel:
+
+```
+bid [amount]
+```
+
+Examples:
+```
+bid 10000
+bid 25500
+bid 100000
+```
+
+**Bidding Rules:**
+- Minimum bid: **3,000 gold** (configurable at line 118)
+- Bids are rounded to the nearest interval (default: 100 gold, line 119)
+- Players cannot bid more than their current gold
+- Each new bid resets the 30-second timer
+- Highest bidder when timer expires wins the item
+
+### Nomination System (Turn-Based Mode)
+
+In turn-based mode (line 115), players take turns nominating items:
+
+```
+nominate Shiny Charizard
+```
+
+The nominating player automatically bids 3,000 gold on their nominated item.
+
+**Turn order:**
+- Randomized at the start (line 179)
+- Rotates through all players
+- Each player nominates once per cycle
+
+## Code Architecture
+
+### Main Auction Object
+
+The `Auction` object manages all auction state:
+
+```javascript
+function Auction() {
+    this.players = {};      // Player data
+    this.items = [];        // Available items
+    this.bids = {};         // Current round bids
+    this.saleitem = "";     // Current item being auctioned
+    this.state = "off";     // Current state
+    this.startmoney = 175000;
+    this.minbid = 3000;
+    this.interval = 100;    // Bid rounding interval
+    this.ticks = -1;        // Round timer
+}
+```
+
+### Auction States
+
+The auction progresses through these states:
+
+- **`off`** - No auction active
+- **`standby`** - Auction created, waiting to start round
+- **`nominate`** - Waiting for player to nominate item (turn-based only)
+- **`round`** - Active bidding round
+
+### Player Object Structure
+
+```javascript
+aplayers[name.toLowerCase()] = {
+    money: 175000,           // Current gold coins
+    possessions: [],         // Items won
+    aliases: ""              // Alternative account name
+};
+```
+
+### Round Timer
+
+Rounds use a tick-based countdown system:
+
+```javascript
+stepEvent: function () {
+    if (auctionbot.ticks > 0)
+        auctionbot.ticks -= 1;
+    if (auctionbot.state === "round" && auctionbot.ticks === 0) {
+        auctionbot.endRound();
+    }
+}
+```
+
+Default: **30 ticks** per round (line 168, 220). Each tick is approximately 1 second.
+
+### Message Detection
+
+The script automatically detects bids and nominations:
+
+```javascript
+afterChannelMessage: function (message, channel, html) {
+    if (msg.indexOf("bid ") === 0) {
+        auctionbot.makebid(user, getRealBid(parseInt(msg.substring(4), 10)));
+    }
+    if (msg.indexOf("nominate ") === 0) {
+        auctionbot.nominateRound(user, msg.substring(9));
+    }
+}
+```
+
+## Configuration Options
+
+### Anti-Spam Settings
+
+At the top of the script:
+
+```javascript
+var messagessent = 0;         // Message counter
+var nooveractive = false;     // Set to true to enable rate limiting
+```
+
+If `nooveractive = true`, the script limits itself to 50 messages per minute.
+
+### Auction Parameters
+
+In the `resetVars` function (lines 109-124):
+
+```javascript
+auctionbot.startmoney = 175000;   // Starting gold per player
+auctionbot.minbid = 3000;         // Minimum bid amount
+auctionbot.interval = 100;        // Bid rounding interval
+auctionbot.style = "turn";        // "turn" or "default" mode
+```
+
+### Auction Styles
+
+**Turn-based (`"turn"`):**
+- Players take turns nominating items
+- Structured, predictable order
+- Each player nominates once per cycle
+
+**Default (`"default"`):**
+- Random item selection
+- Free-for-all bidding
+- No nominations
+
+Change at line 115.
+
+## Advanced Features
+
+### Case-Insensitive Comparison
+
+The script includes a helper function for flexible name matching:
+
+```javascript
+function cmp(x1, x2) {
+    if (typeof x1 === "string") {
+        return x1.toLowerCase() === x2.toLowerCase();
+    }
+    return x1 === x2;
+}
+```
+
+### Non-Flashing Names
+
+Prevents notification spam when displaying item lists:
+
+```javascript
+function nonFlashing(name) {
+    return name[0] + '\u200b' + name.substr(1);
+}
+```
+
+Inserts a zero-width space to prevent triggering username highlights.
+
+### Correct Case Helper
+
+Automatically formats usernames with proper capitalization:
+
+```javascript
+String.prototype.toCorrectCase = function () {
+    if (client.id(this) !== -1) {
+        return client.name(client.id(this));
+    }
+    return this;
+};
+```
+
+## Troubleshooting
+
+### Items Not Loading
+
+**Problem:** `~loaditems` doesn't work
+
+**Solution:** Ensure Safe Scripts is disabled in PO client settings.
+
+### Players Can't Bid
+
+**Problem:** Bids aren't being registered
+
+**Solution:** 
+- Ensure you're in the "Auction House" channel
+- Verify the auction state is "round" (check with `~data`)
+- Make sure bid is above minimum (3,000 gold)
+
+### Rate Limiting Issues
+
+**Problem:** Auction messages stop appearing
+
+**Solution:** Set `nooveractive = false` at line 16 to disable rate limiting.
+
+## Example Session
+
+```
+Host: ~init
+Bot: Auction Initiated
+
+Host: ~start
+Bot: An auction is now ready to start!
+
+Host: ~add Alice
+Bot: Alice is now in the auction!
+
+Host: ~add Bob
+Bot: Bob is now in the auction!
+
+Host: ~loaditems items.txt
+Bot: Added 15 items to the auction block!
+
+Host: ~start
+Bot: It is Alice's turn to nominate an item from the following: ...
+
+Alice: nominate Shiny Pikachu
+Bot: Now selling Shiny Pikachu!
+Bot: Alice made a bid of 3000 gold coins!
+
+Bob: bid 5000
+Bot: Bob made a bid of 5000 gold coins!
+
+Alice: bid 7500
+Bot: Alice made a bid of 7500 gold coins!
+
+[30 seconds pass]
+
+Bot: I sold the Shiny Pikachu to Alice for 7500 gold coins!
+Bot: Alice (167500) now has: Shiny Pikachu
+Bot: It is Bob's turn to nominate an item from the following: ...
+```

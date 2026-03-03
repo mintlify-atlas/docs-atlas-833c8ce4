@@ -1,0 +1,372 @@
+---
+title: Legacy Scripts
+description: Individual standalone scripts that are now integrated into the main script
+---
+
+## Overview
+
+The Legacy folder contains older, standalone versions of scripts that have been merged into the main `script.js`. These individual scripts are still functional and can be used if you only need specific features without the full script package.
+
+<Note>
+For most users, the **main script** (`script.js`) is recommended as it includes all these features plus additional functionality and regular updates.
+</Note>
+
+## When to Use Legacy Scripts
+
+Consider using individual legacy scripts if:
+
+- You only need one specific feature
+- You want minimal script overhead
+- You're experiencing conflicts with the main script
+- You want to learn how individual features work
+- You're running on older PO versions
+
+## Available Legacy Scripts
+
+### AutoIdling Script
+
+**File:** `Legacy/AutoIdling Script.js`
+
+**Purpose:** Automatically sets your status to "Away" when you log into Pokémon Online.
+
+**Features:**
+- Auto-idle on client startup
+- Persistent setting across sessions
+- Simple on/off toggle
+
+**Commands:**
+```
+~idle on   # Enable auto-idling
+~idle off  # Disable auto-idling
+```
+
+**How it works:**
+
+The script uses `sys.getVal()` and `sys.saveVal()` to persist the idle setting:
+
+```javascript
+clientStartUp: function () {
+    this.stepEvent()
+},
+awayFunction: function () {
+    if (sys.getVal("idle") === "true") {
+        client.goAway(true)
+    } else {
+        client.goAway(false)
+    }
+}
+```
+
+It waits for the client to have a valid ID before setting away status, using recursive `quickCall` to poll until ready.
+
+**Use case:** Perfect if you always want to appear away when logging in, without any other script features.
+
+---
+
+### Enriched Text Script
+
+**File:** `Legacy/Enriched Text Script.js`
+
+**Purpose:** Restores enriched text formatting that was removed in PO 2.0.
+
+**Features:**
+- Format text with `*bold*`, `/italics/`, `_underline_`
+- Greentext support with `>quoted text`
+- Clickable hyperlinks
+- Custom highlight colors for mentions
+- Customizable auth symbols and styles
+- Font customization
+
+**Commands:**
+```
+~etext on/off       # Toggle enriched text formatting
+~greentext on/off   # Toggle greentext (>quotes)
+```
+
+**Configuration Variables:**
+
+At the top of the script (lines 4-17):
+
+```javascript
+var auth_symbol = {
+    "0": "",
+    "1": "+",
+    "2": "+",
+    "3": "+",
+    "4": ""
+};
+var hilight = "BACKGROUND-COLOR: #ffff00";
+var fontcolour = "#000000";
+var fontstyle = "";
+var fontsize = 3;
+var greentext = '#789922';
+```
+
+**Text Formatting Examples:**
+
+| Input | Output |
+|-------|--------|
+| `*hello*` | **hello** |
+| `/hello/` | *hello* |
+| `_hello_` | <u>hello</u> |
+| `>greentext` | <span style="color: #789922">>greentext</span> |
+| `http://example.com` | [http://example.com](http://example.com) |
+
+**How it works:**
+
+The script intercepts messages in `beforeChannelMessage` and parses them:
+
+```javascript
+beforeChannelMessage: function (message, chan, html) {
+    // Extract username and message
+    var pos = message.indexOf(': ');
+    var playname = message.substring(0, pos);
+    var playmessage = message.substr(pos + 2);
+    
+    // Apply enriched text formatting
+    if (start == "*" && end == "*") {
+        modifier = "<b>";
+        endmodifier = "</b>";
+    }
+    // ... more formatting rules
+    
+    // Display formatted message
+    client.printChannelMessage(formatted, chan, true);
+    sys.stopEvent(); // Prevent default display
+}
+```
+
+**Use case:** Great for users who want text formatting without the full script's other features.
+
+---
+
+### Stalk Words Script
+
+**File:** `Legacy/Stalk Words.js`
+
+**Purpose:** Get highlighted and notified when specific words are mentioned in chat.
+
+**Features:**
+- Custom word list for notifications
+- Automatic username highlighting
+- Customizable highlight colors
+- Auth symbol formatting
+- Clickable channel links
+
+**Configuration:**
+
+Edit the `stalkwords` array (line 20):
+
+```javascript
+var stalkwords = ["pokemon", "battle", "trade"];
+```
+
+**How it works:**
+
+The script searches incoming messages for your stalk words:
+
+```javascript
+for (x in stalkwords) {
+    if (playmessage.toLowerCase().indexOf(stalkwords[x].toLowerCase()) != -1) {
+        var stalk = new RegExp("\\b" + stalkwords[x] + "\\b", "i");
+        newplaymessage = playmessage.replace(stalk, 
+            "<span style='" + hilight + "'>" + stalkwords[x] + "</span>");
+        playmessage = newplaymessage + "</i><ping/>";
+    }
+}
+```
+
+The `<ping/>` tag triggers the notification sound/flash.
+
+**Configuration Variables:**
+
+```javascript
+var auth_symbol = { ... };              // Auth symbols
+var auth_style = { ... };               // Auth name styles
+var stalkwords = [];                    // Words to watch for
+var hilight = "BACKGROUND-COLOR: #ffff00";
+var fontcolour = "#000000";
+var fontstyle = "";
+var fontsize = 3;
+```
+
+**Use case:** Ideal for tracking specific topics or getting mentioned when you're busy.
+
+---
+
+### Merged Script (Legacy)
+
+**File:** `Legacy/Merged Script.js`
+
+**Purpose:** An older version of the main script that combines AutoIdling, Enriched Text, and Stalk Words.
+
+**Features:**
+- All three scripts above in one file
+- Simpler than the current main script
+- Fewer commands and configuration options
+
+**Commands:**
+```
+~idle on/off        # Toggle auto-idling
+~etext on/off       # Toggle enriched text
+~greentext on/off   # Toggle greentext
+```
+
+**Configuration:**
+
+Edit variables at the top (lines 6-19):
+
+```javascript
+var auth_symbol = { ... };
+var stalkwords = [];
+var hilight = "BACKGROUND-COLOR: #ffff00";
+var fontcolour = "#000000";
+var fontstyle = "";
+var fontsize = 3;
+var greentext = '#789922';
+```
+
+**Differences from Main Script:**
+
+| Feature | Legacy Merged | Main Script |
+|---------|---------------|-------------|
+| Friends List | ❌ | ✅ |
+| Auto-Ignore | ❌ | ✅ |
+| Channel Logging | ❌ | ✅ |
+| Auto-Response | ❌ | ✅ |
+| Pokedex | ❌ | ✅ |
+| Plugin System | ❌ | ✅ |
+| Update Checker | ❌ | ✅ |
+| Command Symbol | Fixed `~` | Customizable |
+| Settings Storage | `sys.getVal()` | `memory.json` |
+
+**How it works:**
+
+Combines all three legacy scripts into a single `poScript` object with all event handlers:
+
+```javascript
+poScript = ({
+    clientStartUp: function () { ... },    // AutoIdling
+    stepEvent: function () { ... },        // AutoIdling timer
+    beforeChannelMessage: function () { ... }, // Enriched text + stalk words
+    beforeSendMessage: function () { ... }     // Command handling
+});
+```
+
+**Use case:** Good middle ground between individual scripts and the full main script.
+
+---
+
+## Comparison Table
+
+| Script | File Size | Features | Commands | Recommended For |
+|--------|-----------|----------|----------|-----------------|
+| **AutoIdling** | ~43 lines | 1 | 1 | Minimal auto-away |
+| **Enriched Text** | ~164 lines | 3 | 2 | Text formatting only |
+| **Stalk Words** | ~111 lines | 2 | 0 | Notification tracking |
+| **Legacy Merged** | ~210 lines | 6 | 3 | Multiple features, lighter weight |
+| **Main Script** | ~2000+ lines | 15+ | 50+ | Full-featured experience |
+
+## Migration Guide
+
+### Moving from Legacy to Main Script
+
+If you're currently using legacy scripts and want to upgrade:
+
+1. **Backup your settings** - Note your current configurations
+
+2. **Remove old script** - Delete the legacy script from Client Scripts
+
+3. **Install main script** - Paste `script.js` into Client Scripts
+
+4. **Configure settings** - Use commands to set up your preferences:
+   ```
+   ~idle on
+   ~etext on
+   ~greentext on
+   ~greentextcolour #789922
+   ~highlight #ffff00
+   ```
+
+5. **Add your lists**:
+   ```
+   ~addstalkword pokemon,battle,trade
+   ~addfriend FriendName
+   ```
+
+6. **Save settings** - Settings auto-save to `memory.json`
+
+### Settings Translation
+
+**AutoIdling:**
+```javascript
+// Legacy: sys.getVal('idle')
+// Main: ~idle on/off (saved to memory.json)
+```
+
+**Enriched Text:**
+```javascript
+// Legacy: Edit variables at top of file
+var fontcolour = "#000000";
+var fontstyle = "";
+var fontsize = 3;
+
+// Main: Use commands
+~font color:#000000
+~font style:<b>
+~font size:3
+```
+
+**Stalk Words:**
+```javascript
+// Legacy: Edit array
+var stalkwords = ["word1", "word2"];
+
+// Main: Use commands
+~addstalkword word1
+~addstalkword word2
+```
+
+## Version Requirements
+
+<Note>
+Different legacy scripts have different minimum version requirements.
+</Note>
+
+| Script | Minimum PO Version |
+|--------|-------------------|
+| AutoIdling | 2.0.05 |
+| Enriched Text | 2.0.00 |
+| Stalk Words | 2.0.05 |
+| Legacy Merged | 2.0.05 |
+| Main Script | **2.0.10** |
+
+If you're running an older PO version, you may need to use legacy scripts instead of the main script.
+
+## Legacy Script Limitations
+
+Be aware of these limitations:
+
+1. **No automatic updates** - You must manually update the scripts
+2. **No settings persistence** (except AutoIdling) - Configuration resets on restart
+3. **Limited customization** - Must edit code to change settings
+4. **No bug fixes** - These scripts are no longer maintained
+5. **Feature conflicts** - Running multiple legacy scripts may cause issues
+
+## Support
+
+Legacy scripts are **no longer actively maintained**. For the best experience and ongoing support:
+
+- Use the main script (`script.js`)
+- Report issues at: [PO Forums Thread](http://pokemon-online.eu/forums/showthread.php?15079)
+- Check the GitHub repository for updates
+
+## Conclusion
+
+While legacy scripts are still functional, they're best used for:
+- Learning how features work
+- Running on older PO versions
+- Minimal, single-feature setups
+- Compatibility testing
+
+For regular use, the **main script** provides a better experience with more features, easier configuration, and active maintenance.

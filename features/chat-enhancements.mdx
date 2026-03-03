@@ -1,0 +1,201 @@
+---
+title: Chat Enhancements
+description: Advanced text formatting and chat features for Pokémon Online
+---
+
+Enhance your chat experience with rich text formatting, greentext support, keyword monitoring, and automatic link enhancement.
+
+## Enriched Text Formatting
+
+Enriched text allows you to format your messages with bold, italic, and underline styling using simple markup.
+
+### Enable/Disable
+
+```bash
+~etext on   # Enable enriched text
+~etext off  # Disable enriched text
+~etext      # Toggle enriched text
+```
+
+### Formatting Syntax
+
+<Accordion title="Bold Text">
+  Wrap text with asterisks to make it bold:
+  
+  ```
+  *bold* → **bold**
+  ```
+  
+  The text must not contain spaces. Use this for emphasis on single words.
+</Accordion>
+
+<Accordion title="Italic Text">
+  Wrap text with forward slashes or backslashes:
+  
+  ```
+  /italic/ → *italic*
+  \\italic\\ → *italic*
+  ```
+  
+  Both formats produce the same italic styling.
+</Accordion>
+
+<Accordion title="Underline Text">
+  Wrap text with underscores:
+  
+  ```
+  _underline_ → <u>underline</u>
+  ```
+  
+  Useful for highlighting important terms.
+</Accordion>
+
+<Note>
+Enriched text formatting only works on non-spaced words (e.g., `*word*` works, but `*two words*` does not).
+</Note>
+
+## Greentext Support
+
+Greentext allows you to format messages that start with `>` in a distinct green color, popular in imageboards and chat communities.
+
+### Commands
+
+```bash
+~greentext on   # Enable greentext
+~greentext off  # Disable greentext
+~greentext      # Toggle greentext
+```
+
+### Customize Greentext Color
+
+```bash
+~greentextcolor #789922  # Set custom color (hex format)
+~greentextcolour #789922 # British spelling also supported
+~greentextcolor          # Reset to default (#789922)
+```
+
+### Usage Example
+
+When greentext is enabled, any message starting with `>` will be displayed in your configured green color:
+
+```
+>be me
+>using greentext
+>mfw it works
+```
+
+## Stalk Words
+
+Stalk words are keywords that trigger a notification when mentioned in chat. They help you stay informed about topics you care about.
+
+### Managing Stalk Words
+
+<Accordion title="View Stalk Words">
+  ```bash
+  ~stalkwords
+  ```
+  
+  Displays your current list of stalk words.
+</Accordion>
+
+<Accordion title="Add Stalk Words">
+  ```bash
+  ~addstalkword pokemon
+  ~addstalkword pokemon, battle, trade  # Add multiple at once
+  ```
+  
+  You can add multiple stalk words separated by commas.
+</Accordion>
+
+<Accordion title="Remove Stalk Words">
+  ```bash
+  ~removestalkword pokemon
+  ```
+  
+  Removes a specific stalk word from your list.
+</Accordion>
+
+### How Stalk Words Work
+
+- When a stalk word appears in chat, it will be **highlighted** with your configured highlight color
+- You'll receive a **flash notification** (if flashes are enabled)
+- Matches are **case-insensitive** and use **word boundaries** (won't match partial words)
+- Your own messages won't trigger stalk word notifications
+
+<Tip>
+Your username is automatically monitored - you don't need to add it as a stalk word.
+</Tip>
+
+## Link Enhancement
+
+The script automatically enhances links in chat messages.
+
+### Automatic Link Detection
+
+URLs starting with `www.` or containing `://` are automatically converted to clickable links:
+
+```
+www.pokemon.com → clickable link
+http://example.com → clickable link
+https://example.com → clickable link
+```
+
+### YouTube Link Titles
+
+Automatically fetch and display YouTube video titles instead of raw URLs.
+
+```bash
+~ytlinks on   # Enable YouTube title fetching
+~ytlinks off  # Disable YouTube title fetching
+```
+
+<Note>
+YouTube title fetching may cause lag as it requires web requests. Enable only if you have a stable connection.
+</Note>
+
+When enabled, YouTube links will display as:
+- A YouTube icon
+- The video title (fetched from YouTube)
+- Hovering shows the original URL
+
+## Font Customization
+
+Customize how your own messages appear in chat.
+
+### Font Commands
+
+Use `~font type:modifier` format:
+
+```bash
+~font color:red        # Set font color to red
+~font color:#FF0000    # Set font color (hex format)
+~font style:<b>        # Set font style to bold
+~font style:<b><i>     # Combine bold and italic
+~font type:Arial       # Set font face to Arial
+~font size:4           # Set font size to 4
+```
+
+### Reset to Defaults
+
+```bash
+~font color:     # Reset color to default (#000000)
+~font style:     # Reset style to default (none)
+~font type:      # Reset font face to default
+~font size:      # Reset size to default (3)
+```
+
+<Note>
+For `style` type, only use start tags (e.g., `<b>` not `</b>`). The script automatically handles closing tags.
+</Note>
+
+## Highlight Colors
+
+Customize the background color used when you're mentioned or a stalk word appears.
+
+```bash
+~highlight #ffcc00  # Set highlight to yellow (default)
+~highlight #ff0000  # Set highlight to red
+~highlight          # Reset to default
+```
+
+The highlight uses CSS background-color styling and makes mentioned text italic with a ping notification.
