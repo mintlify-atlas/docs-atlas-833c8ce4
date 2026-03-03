@@ -1,0 +1,91 @@
+{
+  "projectType": "general",
+  "projectName": "PO User Scripts",
+  "projectDescription": "Client-side scripting collection for Pokémon Online that adds chat enhancements, customization, and automation features.",
+  "theme": "palm",
+  "primaryColor": "#7C3AED",
+  "lightColor": "#A78BFA",
+  "darkColor": "#5B21B6",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Getting Started",
+        "pages": [
+          "introduction",
+          "installation",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "Features",
+        "pages": [
+          "features/overview",
+          "features/chat-enhancements",
+          "features/customization",
+          "features/social-features",
+          "features/automation"
+        ]
+      },
+      {
+        "group": "Command Reference",
+        "pages": [
+          "commands/overview",
+          "commands/formatting",
+          "commands/social",
+          "commands/script-management",
+          "commands/utility"
+        ]
+      },
+      {
+        "group": "Scripts",
+        "pages": [
+          "scripts/main-script",
+          "scripts/auction-script",
+          "scripts/legacy"
+        ]
+      },
+      {
+        "group": "Advanced",
+        "pages": [
+          "advanced/plugin-system",
+          "advanced/configuration",
+          "advanced/troubleshooting"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Enriched text formatting with customizable styles",
+    "Stalk words for keyword monitoring and notifications",
+    "Friends list with online status tracking",
+    "Auto-response system for PM messages",
+    "Channel logging and chat history",
+    "Pokédex integration with damage calculator",
+    "Customizable command symbols and bot appearance",
+    "YouTube link conversion to video titles",
+    "Auto-idle and challenge ignore modes",
+    "Plugin system for extensibility"
+  ],
+  "publicApiSurface": [
+    "~commandslist - Display all available commands",
+    "~etext on/off - Toggle enriched text formatting",
+    "~greentext on/off - Toggle greentext support",
+    "~addstalkword [word] - Add keyword notifications",
+    "~addfriend [name] - Add user to friends list",
+    "~addignore [user] - Add user to ignore list",
+    "~flash on/off - Toggle channel notifications",
+    "~idle on/off - Toggle auto-idle mode",
+    "~pokedex [pokemon] - Display Pokémon information",
+    "~damagecalc [params] - Calculate battle damage",
+    "~addlogchannel [channel] - Log channel messages",
+    "~armessage [message] - Set auto-response message",
+    "~font [type:modifier] - Customize font appearance",
+    "~changebotname [name] - Customize bot name",
+    "~authsymbols [auth:symbol] - Set auth symbols",
+    "~updatescripts - Update to latest script version",
+    "~changelog [version] - View version changes",
+    "~goto [channel] - Navigate to channel",
+    "~pm [user] - Start private message",
+    "~reconnect - Reconnect to server"
+  ]
+}
